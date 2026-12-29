@@ -266,6 +266,19 @@ body.home nav{display:none}
 .spot{position:absolute;border-radius:14px;box-shadow:0 0 0 3px #fff,0 0 0 200vmax #00102ea8;transition:left var(--slow) var(--expo),top var(--slow) var(--expo),width var(--slow) var(--expo),height var(--slow) var(--expo)}
 .tip{position:absolute;width:380px;max-width:calc(100vw - 24px);background:var(--panel);border:4px solid #00000040;border-radius:12px;padding:18px 20px;box-shadow:0 10px 30px #0006;transition:left var(--slow) var(--expo),top var(--slow) var(--expo)}
 .tip p{margin:8px 0 14px;font-size:17px;line-height:1.45}.tip .acts{margin:14px 0 0;justify-content:flex-end}.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:9px;background:#ffffff40;transition:width var(--base)}.dots i.on{width:22px;background:#5ee9b5}
+/* touch controls */
+#pad,.only-touch{display:none!important}
+.touch{touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.touch .only-touch{display:inline-flex!important}.touch #pad{display:block!important}.touch #pad.off,.touch.quick #pad{display:none!important}
+#stick{position:absolute;left:26px;bottom:34px;width:124px;height:124px;border-radius:50%;background:#00000047;border:3px solid #ffffff4d;opacity:.65;pointer-events:none}#stick.on{opacity:1}
+#stick i{position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;background:#ffffffd9;box-shadow:0 3px 8px #0005}
+#pad button{position:absolute;right:26px;bottom:42px;width:88px;height:88px;border-radius:50%;background:#00000057;border:3px solid #ffffff73;font:800 18px Rubik;touch-action:none}#pad button:active{background:#ffffff59;transform:scale(.94)}
+#pad #dive3{display:none;right:124px;bottom:26px;width:70px;height:70px;font-size:15px}#pad.swim #dive3{display:block}#pad.boat #jump3{display:none}
+#beach.touch kbd{display:none}#beach.touch .btn{font-size:15px;padding:8px 13px 10px;min-height:40px}#beach.touch .bc .btn{font-size:19px;padding:12px 24px 15px}
+.touch .bt{top:12px;left:12px!important;right:12px!important}.touch:not(.menu) .bt :is([data-d3=sky],[data-d3=sound],[data-d3=help],[data-d3=emotes]),.touch:not(.menu) .bl,.touch.menu :is(.feed,#info3){display:none!important}
+.touch .bl{bottom:auto;top:108px;left:12px}.touch #info3{top:12px;right:12px;font-size:14px;padding:6px 11px}
+.touch .feed{bottom:auto;top:62px;left:12px;font-size:13px;max-width:min(62vw,340px)}.touch #say3{bottom:auto;top:62px;z-index:3;font-size:17px}.touch #quick3{bottom:24px;z-index:3}
+@media(orientation:portrait){.touch #info3{top:62px}.touch .bc{bottom:186px;width:max-content;max-width:94vw}.touch .feed{top:106px}.touch #air3{bottom:256px}.touch .bt{flex-wrap:wrap}}
+@media(orientation:landscape){.touch #air3{bottom:auto;top:62px}.touch .hero3{height:200px}}
 .calm *,.calm *::before{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
 </style>
 </head>
@@ -1099,6 +1112,7 @@ beach.addEventListener('pointerdown',e=>{
    (drawn see-through) and the real icon sits behind them, bent to the same angle. */
 let D=null; // the running 3D game, or null
 S.d3={eggs:[],dive:0,sky:'auto',...S.d3};
+const COARSE=matchMedia('(pointer:coarse)').matches; // a phone or tablet
 const F3=(()=>{
 const {sin,cos,PI,hypot,min,max,abs,floor,random,exp,atan2,sqrt}=Math,clamp=(v,a,b)=>max(a,min(b,v)),smooth=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
@@ -1342,7 +1356,7 @@ async function cast(){
 function draw(luck){const w=FISH.map(f=>f.w*(f.rarity==='Uncommon'?1:luck));let x=random()*w.reduce((a,v)=>a+v,0);for(let i=0;i<w.length;i++)if((x-=w[i])<0)return FISH[i];return FISH[0]}
 function nextHit(start){
   const r=D.round;r.w=max(.05,r.rod.zone-.025*r.hits);r.z=random()*(1-r.w);r.start=r.pos=start;r.t=0;const n=min(1,r.hits/5);D.cast.tugTo=.05+n*.95;D.fov=1+n;D.mid='reel';
-  $('#mid').innerHTML=`<div id="reel" ${r.hits?'style="animation:none"':''}><div>Reeling in something...<div class="meter"><i style="left:${r.z*100}%;width:${r.w*100}%"></i><b id="cur" style="left:${start*100}%"></b></div></div></div>`;
+  $('#mid').innerHTML=`<div id="reel" ${r.hits?'style="animation:none"':''}><div>${D.touch?'Tap when the line is in the green!':'Reeling in something...'}<div class="meter"><i style="left:${r.z*100}%;width:${r.w*100}%"></i><b id="cur" style="left:${start*100}%"></b></div></div></div>`;
 }
 async function reelIn(){
   const b=D,r=b?.round;if(!r||b.state!=='reel'||r.t<.35)return;
@@ -1409,7 +1423,7 @@ function got(m){
     Object.assign(N,{id:m.id,code:m.code,room:m.room,max:m.max});note('');enter();if(!D)return quit();
     D.me.tag.lastChild.textContent=N.name=m.name;D.me.x+=random()*12-6;m.players.forEach(arrive);bots();
     m.boats.forEach((o,i)=>{const b=D.boats[i];if(o.at)[b.x,b.z,b.yaw]=o.at;if(o.by){b.by=o.by;hideBoat(b)}else parkBoat(b)});if(m.ball)setBall(m.ball);
-    feed(m.code?`Private server! Your code is <strong>${m.code}</strong>. Only share it with friends.`:`You joined <strong>public server ${m.room}</strong>. Press / for quick chat.`);return hud();
+    feed(m.code?`Private server! Your code is <strong>${m.code}</strong>. Only share it with friends.`:`You joined <strong>public server ${m.room}</strong>. ${D.touch?'Tap Chat':'Press /'} for quick chat.`);return hud();
   }
   if(!D)return;const q=m.id&&who(m.id),name=q&&`<strong>${esc(q===D.me?N.name:q.name)}</strong>`;
   if(m.t==='w'){const t=performance.now();for(const k in m.p){const o=D.others.get(+k);if(!o)continue;const s=o.snaps,l=s[s.length-1];if(l&&t-l.t>320)s.push({t:t-100,d:l.d});s.push({t,d:m.p[k]});if(s.length>20)s.shift()}}
@@ -1449,7 +1463,9 @@ function players(){
   unlock();const row=(p,you)=>`<div class="row">${pic(p.icon)}<span>${esc(you?N.name:p.name)}${you?'<small>You</small>':''}</span>${you?'':`<button class="btn gray" data-d3="mute,${p.net}">${N.mute.has(p.net)?'Unmute':'Mute'}</button>`}</div>`;
   show(`${X}<h2>${N.code?'Private server':'Public server '+N.room}</h2>${N.code?`<p style="margin:4px 0">Friends can join with this code:</p><div class="code3">${N.code}</div><p style="margin:4px 0;opacity:.8">Only give it to people you know.</p>`:''}${row(D.me,true)}${[...D.others.values()].map(q=>row(q)).join('')}`);
 }
-function quickMenu(on){const e=$('#quick3');if(!e)return;e.style.display=on?'flex':'none';if(on)e.innerHTML=QUICK.map((q,i)=>`<button class="btn" data-d3="quick,${i}"><kbd>${(i+1)%10}</kbd> ${q}</button>`).join('')}
+function quickMenu(on){const e=$('#quick3');if(!e)return;beach.classList.toggle('quick',!!on);e.style.display=on?'flex':'none';if(on)e.innerHTML=QUICK.map((q,i)=>`<button class="btn" data-d3="quick,${i}"><kbd>${(i+1)%10}</kbd> ${q}</button>`).join('')}
+const emotes=()=>{const open=!quickOpen();quickMenu(open);if(open)$('#quick3').innerHTML=['Wave','Dance','Flip'].map((n,i)=>`<button class="btn" data-d3="emo,${i+1}">${n}</button>`).join('')};
+function emote(n){const b=D;if(b.state!=='walk'||b.drive)return;b.me.emo={k:n,t:b.now};if(N)send({t:'emo',n})}
 const quickOpen=()=>$('#quick3')?.style.display==='flex';
 function talk(){if(N&&!N.code)return quickMenu(!quickOpen());D.keys={};const i=$('#say3');i.style.display='block';i.focus();unlock()}
 /* The list of servers on the Fishing 3D page */
@@ -1467,10 +1483,12 @@ function netList(){
 function enter(){
   leaveBeach();leaveSnow();closeModal();
   beach.innerHTML=`<div id="holes"></div><canvas id="view3"></canvas><div id="tags"></div><div id="cross"></div>
-  <div class="bt"><button class="btn" data-d3="leave">Teleporter</button><button class="btn" data-d3="sky"></button><button class="btn" data-d3="sound">Sound: ${S.sound==='off'?'off':'on'}</button><button class="btn" data-d3="help">Controls</button>${N?'<button class="btn" data-d3="players" id="who3"></button><button class="btn" data-d3="talk">Chat</button>':''}</div>
+  <div class="bt"><button class="btn" data-d3="leave">Teleporter</button><button class="btn only-touch" data-d3="menu">Menu</button><button class="btn" data-d3="sky"></button><button class="btn" data-d3="sound">Sound: ${S.sound==='off'?'off':'on'}</button><button class="btn" data-d3="help">Controls</button>${N?'<button class="btn" data-d3="players" id="who3"></button><button class="btn" data-d3="talk">Chat</button>':'<button class="btn only-touch" data-d3="talk">Chat</button>'}<button class="btn only-touch" data-d3="emotes">Emotes</button></div>
   <div class="hp" id="info3"><span id="eggs3"></span></div><div id="air3"><i><u></u></i>Air</div><div class="feed" id="feed"></div>
-  <div class="bl"><button class="btn" data-beach="fish">Fish <span style="opacity:.7">${S.fish.length}</span></button><button class="btn" data-beach="rods">Rods</button><button class="btn" data-beach="index">Index</button></div><div id="mid"></div><input id="say3" class="field" maxlength="90" placeholder="Say something, then press Enter" aria-label="Chat"><div id="quick3"></div>`;
-  beach.classList.add('show');const canvas=$('#view3');let R=null;try{R=setup(canvas)}catch(e){console.error(e)}
+  <div class="bl"><button class="btn" data-beach="fish">Fish <span style="opacity:.7">${S.fish.length}</span></button><button class="btn" data-beach="rods">Rods</button><button class="btn" data-beach="index">Index</button></div><div id="mid"></div><input id="say3" class="field" maxlength="90" placeholder="Say something, then press Enter" aria-label="Chat" enterkeyhint="send" autocomplete="off"><div id="quick3"></div><div id="pad"><div id="stick"><i></i></div><button id="dive3">Dive</button><button id="jump3">Jump</button></div>`;
+  beach.classList.add('show');const canvas=$('#view3');
+  canvas.addEventListener('touchstart',e=>e.preventDefault(),{passive:false}); // no pretend mouse clicks after a touch
+  canvas.addEventListener('webglcontextlost',()=>{if(D?.canvas===canvas){leave();show('<h2>The 3D view stopped</h2><p>Your device paused the graphics. Open Fishing 3D again to keep playing.</p><button class="btn" data-close>OK</button>')}});let R=null;try{R=setup(canvas)}catch(e){console.error(e)}
   if(!R){beach.classList.remove('show');beach.innerHTML='';return show('<h2>3D is not available</h2><p>Your browser could not start 3D graphics. Try turning on hardware acceleration in its settings.</p><button class="btn" data-close>OK</button>')}
   const w=build();D={R,canvas,holes:$('#holes'),tags:$('#tags'),solids:[...w.solids],now:0,last:performance.now(),keys:{},state:'walk',tw:[],bits:[],rings:[],later:[],fly:[],pals:[],yaw:0,pitch:.32,zoom:17,dist:17,fov:0,fv:0,shake:0,mid:null,day:.13,drive:null,cast:null,round:null,near:null,spot:null,others:new Map()};
   try{D.ac=new (window.AudioContext||window.webkitAudioContext)();loadSounds(D.ac)}catch(e){}
@@ -1482,7 +1500,7 @@ function enter(){
   D.eggs=EGGPOS.map(([x,y,z],k)=>({k,x,z,y:y||H(x,z)+1.2})).filter(e=>!S.d3.eggs.includes(e.k));
   D.fish=Array.from({length:34},()=>{const f=draw(9);let x,z;do{x=random()*380-190;z=random()*380-190}while(H(x,z)>-7);return{f,x,z,y:H(x,z)*(.3+random()*.4),yaw:random()*6.28,turn:0,s:.7+LAND.scale[f.rarity]*.6,sp:3+random()*3}});
   D.spots=[{x:8,z:-8,r:7,label:'Rod Shop',go:()=>beachAct('rods')},{x:30,z:-8,r:7,label:'Sell fish',go:()=>beachAct('fish')}];
-  hud();feed('Press <strong>F</strong> to fish, scroll to zoom, jump in and swim!');D.raf=requestAnimationFrame(tick);
+  hud();setTouch(COARSE);feed(D.touch?'Drag on the left to walk. Tap <strong>Fish</strong> near water, and pinch to zoom!':'Press <strong>F</strong> to fish, scroll to zoom, jump in and swim!');D.raf=requestAnimationFrame(tick);
 }
 /* Bots keep you company until a real person joins */
 function bots(){
@@ -1490,14 +1508,16 @@ function bots(){
   const names=[...PALS].sort(()=>random()-.5),add=(n,x,z,o)=>D.pals.push(person(n,any(D.icons),x,z,o));
   add(names[0],3,104,{y:3.6,yaw:PI/2,job:'fish',wait:2,hole:[17,0,106]});add(names[1],100,-3,{y:3.6,yaw:PI,job:'fish',wait:6,hole:[101,0,-17]});for(let k=2;k<5;k++)add(names[k],k*9-30,34,{wait:0});
 }
-function leave(){if(!D)return;quit();cancelAnimationFrame(D.raf);unlock();D.ac?.close();D.R.gl.getExtension('WEBGL_lose_context')?.loseContext();D=null;beach.classList.remove('show');beach.innerHTML='';closeModal();if(page==='fish3d')render()}
+function leave(){if(!D)return;quit();beach.classList.remove('touch','menu','quick');cancelAnimationFrame(D.raf);unlock();D.ac?.close();D.R.gl.getExtension('WEBGL_lose_context')?.loseContext();D=null;beach.classList.remove('show');beach.innerHTML='';closeModal();if(page==='fish3d')render()}
 const unlock=()=>{if(document.pointerLockElement)document.exitPointerLock()};
 function hud(){const e=$('#eggs3');if(!e)return;const n=S.d3.eggs.length;e.textContent=`Hidden eggs ${n} / ${EGGPOS.length}`;$('[data-d3=sky]').textContent='Sky: '+S.d3.sky;if(N)$('#who3').textContent=`Players ${D.others.size+1} / ${N.max}`}
 const KEYS=[['W A S D','Move (or arrow up and down)'],['Space','Jump, or swim up'],['Shift','Sprint'],['C','Dive down while swimming'],['Mouse wheel','Zoom. All the way in is first person'],['Drag the mouse','Look around (or arrow left and right)'],['F or click','Cast, then click when the line is in the green'],['E','Use shops, boats and chests'],['1 2 3','Wave, dance, flip'],['/','Chat']];
-const keyList=()=>`<div class="keys3">${KEYS.map(([k,v])=>`<kbd>${k}</kbd><span>${v}</span>`).join('')}</div>`;
+const TOUCHES=[['Left side','Drag to walk. Push all the way to sprint'],['Right side','Drag to look around'],['Pinch','Zoom. All the way in is first person'],['Jump','Jump, or swim up'],['Dive','Swim down'],['Fish','Cast, then tap the screen when the line is in the green'],['Menu','Your fish, rods, sky, sound and more']];
+const keyList=()=>`<div class="keys3">${(D?D.touch:COARSE)?TOUCHES.map(([k,v])=>`<kbd>${k}</kbd><span>${v}</span>`).join(''):KEYS.map(([k,v])=>`<kbd>${k}</kbd><span>${v}</span>`).join('')}</div>`;
 function act(a){
   if(a==='enter')return N?0:enter();const [k,v]=a.split(',');if(a==='public'||a==='create')return join({mode:a});if(k==='room')return join({mode:'room',room:+v});if(a==='code'){const c=$('#code3').value.trim();return c?join({mode:'code',code:c}):note('Type the code first.')}if(a==='again'){closeModal();return again&&join(again)}if(a==='second')return void window.open(location.pathname+'?player=2'+(LOCAL?'&local':''));if(!D)return;
   if(N){if(a==='players')return players();if(a==='talk')return talk();if(k==='mute'){N.mute.has(+v)?N.mute.delete(+v):N.mute.add(+v);return players()}if(k==='quick'){quickMenu(false);return send({t:'quick',n:+v})}}
+  if(a==='menu')return void beach.classList.toggle('menu');beach.classList.remove('menu');if(a==='talk')return talk();if(a==='emotes')return emotes();if(k==='emo'){quickMenu(false);return emote(+v)}
   if(a==='leave')leave();else if(a==='stop')stop();else if(a==='go')cast();else if(a==='use')use();
   else if(a==='sound'){S.sound=S.sound==='off'?'on':'off';save();$('[data-d3=sound]').textContent='Sound: '+S.sound}
   else if(a==='sky'){const o=['auto','day','sunset','night'];S.d3.sky=o[(o.indexOf(S.d3.sky)+1)%4];save();hud()}
@@ -1512,7 +1532,7 @@ function use(){
 function openChest(c){c.back=D.now+90000;const i=roll(any(EGGS));grant(i);save();sound('win');for(let k=0;k<26;k++)bit(c.x,c.y+2,c.z,(random()-.5)*14,6+random()*12,(random()-.5)*14,.35,[1,.82,.2],1.2,20,.8);feed(`Treasure! You got the <strong>${esc(i.name)}</strong> icon <span class="pic3">${pic(i)}</span>`)}
 
 /* One frame */
-function tick(t){if(!D)return;const ms=min(50,t-D.last);D.last=t;D.raf=requestAnimationFrame(tick);frame(max(0,ms))}
+function tick(t){if(!D)return;const gap=t-D.last,ms=min(50,gap);D.last=t;if(D.touch&&gap<200){D.pace=lerp(D.pace||16,gap,.04);if(D.pace>30&&(D.res||1.5)>.75&&t>(D.resAt||0)){if(D.resAt)D.res=(D.res||1.5)-.25;D.resAt=t+2500}}D.raf=requestAnimationFrame(tick);frame(max(0,ms))}
 function frame(ms){
   const b=D,p=b.me,dt=ms/1000,k=b.keys,free=!busy()&&b.state==='walk';b.now+=ms;
   for(const w of[...b.tw]){w.t+=ms;const q=min(1,w.t/w.ms);w.fn(w.ease(q));if(q===1){b.tw.splice(b.tw.indexOf(w),1);w.res()}}
@@ -1521,8 +1541,8 @@ function frame(ms){
   if(S.d3.sky==='auto')b.day=N?Date.now()/480000%1:(b.day+dt/480)%1;
   if(!busy())b.yaw+=((k.ArrowLeft?1:0)-(k.ArrowRight?1:0))*2.4*dt;
   // You
-  const fw=free?(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0):0,sd=free?(k.KeyD?1:0)-(k.KeyA?1:0):0,sy=sin(b.yaw),cy=cos(b.yaw),l=hypot(fw,sd)||1,first=b.zoom<1.5;
-  const i={mx:(sy*fw-cy*sd)/l,mz:(cy*fw+sy*sd)/l,fast:k.ShiftLeft||k.ShiftRight,jump:free&&!!k.Space,vy:0};if(first&&free)i.face=b.yaw;if(fw||sd)p.emo=null;
+  const st=b.stick,fw=free?st?st.y:(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0):0,sd=free?st?st.x:(k.KeyD?1:0)-(k.KeyA?1:0):0,sy=sin(b.yaw),cy=cos(b.yaw),l=max(1,hypot(fw,sd)),first=b.zoom<1.5;
+  const i={mx:(sy*fw-cy*sd)/l,mz:(cy*fw+sy*sd)/l,fast:k.ShiftLeft||k.ShiftRight||st?.fast,jump:free&&!!k.Space,vy:0};if(first&&free)i.face=b.yaw;if(fw||sd)p.emo=null;
   if(b.drive){
     const o=b.drive;o.v+=((fw*(i.fast?46:32))-o.v)*(1-exp(-1.3*dt));o.yaw-=sd*1.5*dt*clamp(o.v/12,-1,1);const nx=o.x+sin(o.yaw)*o.v*dt,nz=o.z+cos(o.yaw)*o.v*dt,nose=Math.sign(o.v)*4;
     const X=nx+sin(o.yaw)*nose,Z=nz+cos(o.yaw)*nose;if(hypot(nx,nz)<250&&H(X,Z)<-1.3&&!b.solids.some(s=>s.y1>-.5&&s.y0<4&&X>s.x0-2&&X<s.x1+2&&Z>s.z0-2&&Z<s.z1+2)){o.x=nx;o.z=nz}else o.v*=-.35;
@@ -1556,6 +1576,7 @@ function frame(ms){
     if(b.drive?abs(b.drive.v)<5:p.ground&&!p.swim)b.spot=findSpot(p,[...around(first?b.yaw:p.yaw),...around(b.yaw)]);
   }
   if(!['reel','away'].includes(b.mid)){const want=b.state!=='walk'||busy()?'':[b.drive?'Get out':b.near?.label||'',b.spot?rodNow()?'Fish':'Get a rod':''].join('|');if(want!==b.mid){b.mid=want;const [u,f]=want.split('|');$('#mid').innerHTML=u||f?`<div class="bc">${u?`<button class="btn" data-d3="use"><kbd>E</kbd> ${u}</button>`:''}${f?`<button class="btn go" data-d3="go"><kbd>F</kbd> ${f}</button>`:''}</div>`:''}}
+  if(b.touch){const c=!free?'off':b.drive?'boat':p.swim?'swim':'';if(c!==b.pad){b.pad=c;$('#pad').className=c;$('#jump3').textContent=c==='swim'?'Up':'Jump';if(c==='off')letGo()}}
   $('#cross').style.display=first?'block':'none';render3(dt);
 }
 
@@ -1574,8 +1595,8 @@ function camera3(dt){
   b.shake=max(0,b.shake-dt*.7);const j=()=>b.shake*(random()-.5)*.8,eye=o.map((v,i)=>v-f[i]*d+j());eye[1]=max(eye[1],H(eye[0],eye[2])+.35);if(abs(eye[1])<.3)eye[1]=eye[1]<0?-.3:.3;return{f,eye,first,d};
 }
 function render3(dt){
-  const b=D,{gl,mesh,main:P,depth,water,sky}=b.R,p=b.me,W=innerWidth,Hh=innerHeight,dpr=min(devicePixelRatio||1,1.5),cw=Math.round(W*dpr),ch=Math.round(Hh*dpr);if(b.canvas.width!==cw||b.canvas.height!==ch){b.canvas.width=cw;b.canvas.height=ch}
-  const cam=camera3(dt),L=skyNow(),{eye,f}=cam,fov=(70-b.fv*9)*PI/180,V=look(eye,f),VP=mul(persp(fov,W/Hh,.15,1700),V.m),T=b.now/1000,under=eye[1]<0;
+  const b=D,{gl,mesh,main:P,depth,water,sky}=b.R,p=b.me,W=innerWidth,Hh=innerHeight,dpr=min(devicePixelRatio||1,b.res||1.5),cw=Math.round(W*dpr),ch=Math.round(Hh*dpr);if(b.canvas.width!==cw||b.canvas.height!==ch){b.canvas.width=cw;b.canvas.height=ch}
+  const cam=camera3(dt),L=skyNow(),{eye,f}=cam,fov=2*Math.atan(max(Math.tan((70-b.fv*9)*PI/360),min(1,Math.tan(PI/7.2)*Hh/W))),V=look(eye,f),VP=mul(persp(fov,W/Hh,.15,1700),V.m),T=b.now/1000,under=eye[1]<0;
   const fogC=under?[.09,.5,.72].map(v=>v*(.35+.65*(1-L.night))):L.fog,fog=under?[4,85]:[170,760];
   // Collect everything that moves: [mesh, matrix, colour, glow]
   const out=[],holes=[],put=(m,M,c=[1,1,1],glow=0)=>out.push([m,M,c,glow]),thin=(a,z,w,c)=>{const d=[z[0]-a[0],z[1]-a[1],z[2]-a[2]],l=hypot(...d);if(l>.01)put('box',trs((a[0]+z[0])/2,(a[1]+z[1])/2,(a[2]+z[2])/2,atan2(d[0],d[2]),w,w,l,-Math.asin(d[1]/l)),c)};
@@ -1627,31 +1648,56 @@ function render3(dt){
   for(const q of all()){const e=at(VP,q.x,q.y+4,q.z),far=hypot(q.x-eye[0],q.y-eye[1],q.z-eye[2]);if(q.say&&b.now-q.say.t>5000)q.say=null;const on=!q.hide&&e[3]>.5&&far<95&&!(under!==(q.y+3<-.2)&&far>40);q.tag.style.display=on?'block':'none';if(on){q.tag.style.transform=`translate(${(e[0]/e[3]+1)/2*W}px,${(1-e[1]/e[3])/2*Hh}px) translate(-50%,-100%) scale(${clamp(20/far,.55,1.05)})`;q.tag.firstChild.style.display=q.say?'block':'none'}}
 }
 
+/* Touch: one finger on the left walks, a finger anywhere else looks around, two of those zoom */
+function setTouch(on){if(!D||D.touch===on)return;D.touch=on;D.pad=null;beach.classList.toggle('touch',on);if(!on)letGo()}
+function letGo(){const b=D;if(!b)return;b.stick=null;b.fingers=new Map();delete b.keys.Space;delete b.keys.KeyC;const s=$('#stick');if(s){s.removeAttribute('style');s.firstChild.removeAttribute('style');s.classList.remove('on')}}
+function zoomTo(z,closer){const b=D;b.zoom=clamp(z,0,60);if(b.zoom<1.5){if(closer){if(!b.fp){b.fp=true;feed(b.touch?'First person! Drag to look around':'First person! Click to look around with the mouse')}b.zoom=0}else b.zoom=3}}
+const looks=()=>[...D.fingers.values()].filter(f=>!f.walk),spread=([a,c])=>hypot(a.x-c.x,a.y-c.y);
+function touchDown(e){
+  const b=D,w=innerWidth,h=innerHeight;setTouch(true);if(busy())return;b.fingers=b.fingers||new Map();beach.classList.remove('menu');if(quickOpen())quickMenu(false);
+  const f={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY},walker=[...b.fingers.values()].find(q=>q.walk);
+  f.walk=!walker&&b.state==='walk'&&f.x<w*.5&&f.y>h*.4;b.fingers.set(e.pointerId,f);
+  if(walker&&!b.stick&&!f.walk){walker.walk=false;$('#stick').removeAttribute('style');$('#stick').classList.remove('on')} // two fingers down before walking: a pinch
+  if(f.walk){const s=$('#stick'),r=s.offsetWidth/2;f.x0=clamp(f.x,r+6,w-r);f.y0=clamp(f.y,r,h-r-6);s.style.left=f.x0-r+'px';s.style.top=f.y0-r+'px';s.style.bottom='auto';s.classList.add('on')}
+  b.pinch=0;
+}
+function touchMove(e){
+  const b=D,f=b?.fingers?.get(e.pointerId);if(!f)return;const dx=e.clientX-f.x,dy=e.clientY-f.y;f.x=e.clientX;f.y=e.clientY;
+  if(f.walk){const R=$('#stick').offsetWidth/2,x=f.x-f.x0,y=f.y-f.y0,d=hypot(x,y),k=min(1,d/R),u=k<.18?0:(k-.18)/.82,n=d||1;b.stick=u?{x:x/n*u,y:-y/n*u,fast:u>.93}:b.stick&&{x:0,y:0};$('#stick i').style.translate=x/n*k*R+'px '+y/n*k*R+'px';return}
+  const l=looks();if(l.length===1)return turnBy(dx,dy,.0072);const s=spread(l);if(b.pinch&&s>20){const z=max(b.zoom,2)*b.pinch/s;zoomTo(z,s>b.pinch)}b.pinch=s;
+}
+function touchUp(e){const b=D,f=b?.fingers?.get(e.pointerId);if(!f)return;b.fingers.delete(e.pointerId);b.pinch=0;if(f.walk){b.stick=null;const s=$('#stick');s.removeAttribute('style');s.classList.remove('on');s.firstChild.removeAttribute('style')}}
+addEventListener('pointermove',touchMove);addEventListener('pointerup',touchUp);addEventListener('pointercancel',touchUp);
+const HOLD={jump3:'Space',dive3:'KeyC'};
+beach.addEventListener('pointerdown',e=>{const c=HOLD[e.target.id];if(!D||!c)return;e.preventDefault();D.keys[c]=true;D.held3=D.held3||{};D.held3[e.pointerId]=c});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{const c=D?.held3?.[e.pointerId];if(c){delete D.held3[e.pointerId];delete D.keys[c]}if(D?.ac&&D.ac.state!=='running')D.ac.resume().catch(()=>{})}); // phones only allow sound after a touch
 /* Controls */
 const typing=()=>document.activeElement?.id==='say3';
 addEventListener('keydown',e=>{
-  if(!D||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code,b=D;
+  if(!D||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code||e.key,b=D;
   if(typing()){if(c==='Enter'||c==='Escape'){const i=$('#say3');if(c==='Enter')chat(i.value);i.value='';i.style.display='none';i.blur();e.preventDefault()}return}
   if(busy()){if(c==='Escape'&&b.state==='result')stop();return}
+  if(b.touch&&e.code)setTouch(false);
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Slash'].includes(c))e.preventDefault();
   if(e.defaultPrevented&&c==='Space'&&b.state==='result')return;b.keys[c]=true;if(e.repeat)return;
   if(c==='Escape')return quickOpen()?quickMenu(false):stop();
   if(b.state==='reel'&&(c==='Space'||c==='Enter'||c==='KeyF')){delete b.keys.Space;return reelIn()}
   if(c==='KeyF')cast();else if(c==='KeyE')use();else if(c==='Slash')talk();else if(/^Digit\d$/.test(c)&&quickOpen())act('quick,'+(+c[5]+9)%10);
-  else if(/^Digit[123]$/.test(c)&&b.state==='walk'&&!b.drive){b.me.emo={k:+c[5],t:b.now};if(N)send({t:'emo',n:+c[5]})}
+  else if(/^Digit[123]$/.test(c))emote(+c[5]);
 });
 addEventListener('keyup',e=>{if(D)delete D.keys[e.code]});
-addEventListener('blur',()=>{if(D){D.keys={};D.drag=null}});
+addEventListener('blur',()=>{if(D){D.keys={};D.drag=null;letGo()}});
 const turnBy=(x,y,k)=>{D.yaw-=x*k;D.pitch=clamp(D.pitch+y*k,-1.3,1.45)};
 beach.addEventListener('pointerdown',e=>{
-  if(!D)return;if(e.target!==D.canvas)return;document.activeElement?.blur();if(D.state==='reel'&&!e.button)return reelIn();
+  if(!D)return;if(e.target!==D.canvas)return;document.activeElement?.blur();if(D.state==='reel'&&!e.button)return reelIn();if(e.pointerType==='touch')return touchDown(e);setTouch(false);
   if(document.pointerLockElement){if(!e.button)cast();return}
   D.drag={x:e.clientX,y:e.clientY,far:0,b:e.button};try{D.canvas.setPointerCapture(e.pointerId)}catch(x){}
 });
 addEventListener('pointermove',e=>{if(!D)return;if(document.pointerLockElement)return turnBy(e.movementX,e.movementY,.0026);const d=D.drag;if(!d)return;const x=e.clientX-d.x,y=e.clientY-d.y;d.far+=abs(x)+abs(y);if(d.far>5)turnBy(x,y,.0055);d.x=e.clientX;d.y=e.clientY});
 addEventListener('pointerup',e=>{const d=D?.drag;if(!d)return;D.drag=null;if(d.far>5||d.b||busy())return;if(D.zoom<1.5)lockIn();else cast()});
+beach.addEventListener('focusout',e=>{if(D?.touch&&e.target.id==='say3')e.target.style.display='none'});
 function lockIn(){try{D.canvas.requestPointerLock()?.catch?.(()=>{})}catch(e){}}
-beach.addEventListener('wheel',e=>{if(!D||busy()||e.target!==D.canvas)return;e.preventDefault();const s=clamp(e.deltaY*(e.deltaMode?33:1),-120,120)/100;D.zoom=clamp(D.zoom*1.18**s+s*.7,0,60);if(D.zoom<1.5&&s<0){if(!D.fp){D.fp=true;feed('First person! Click to look around with the mouse')}D.zoom=0}else if(D.zoom>1.5)unlock();else if(s>0){D.zoom=3;unlock()}},{passive:false});
+beach.addEventListener('wheel',e=>{if(!D||busy()||e.target!==D.canvas)return;e.preventDefault();const s=clamp(e.deltaY*(e.deltaMode?33:1),-120,120)/100;if(!s)return;zoomTo(D.zoom*1.18**s+s*.7,s<0);if(D.zoom>1.5)unlock()},{passive:false});
 beach.addEventListener('contextmenu',e=>{if(D)e.preventDefault()});
 beach.addEventListener('click',e=>{if(D&&e.target.closest('button'))document.activeElement?.blur()});
 
@@ -1661,7 +1707,7 @@ function page3(){
   <h1>Fishing 3D</h1><p class="sky">You are a cube with your icon on every side!</p><p>Fish from the piers or a boat, climb the rainbow tower and dive off, swim down to treasure chests, and hunt for 10 hidden eggs. Your rods, fish and index are shared with The Beach.</p>
   <div class="acts" style="justify-content:flex-start"><button class="btn" data-d3="enter">Play solo</button></div><h2>Play online</h2><p>In public servers everyone uses quick chat. In a private server only people with your code can join, and you can type.</p><div class="acts" style="justify-content:flex-start"><button class="btn" data-net data-d3="public">Join public server</button><button class="btn" data-net data-d3="create">Create private server</button><input id="code3" class="field" maxlength="14" placeholder="FISH-XXXXXX" aria-label="Private server code" autocomplete="off"><button class="btn gray" data-net data-d3="code">Join with code</button></div><p id="net3msg" role="status"></p><div id="net3"></div><p style="opacity:.8">Want to test it by yourself? <button data-d3="second" style="text-decoration:underline">Open a second player</button></p><div class="stats"><div class="card">Hidden eggs<strong>${n} / ${EGGPOS.length}</strong></div><div class="card">Best dive<strong>${S.d3.dive?S.d3.dive+' / 10':'None yet'}</strong></div><div class="card">Fish found<strong>${FISH.filter(f=>S.index[f.id]).length} / ${FISH.length}</strong></div></div><h2>Controls</h2>${keyList()}</div>`;netList();poll();
 }
-return{act,page:page3,leave,frame,H,move,world:()=>world,reelIn,cast,use,chat,net:()=>N,send};
+return{act,page:page3,leave,frame,H,move,world:()=>world,reelIn,cast,use,chat,net:()=>N,send,game:()=>D};
 })();
 /* Home page */
 const go=p=>{page=p;seen=false;render();main.scrollTop=0};
