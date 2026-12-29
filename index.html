@@ -259,7 +259,7 @@ body.home nav{display:none}
 .land .acts{gap:16px;margin-top:24px}.land .btn{font-size:24px;padding:11px 19px 15px;gap:9px}.land .btn svg{width:22px;height:22px}
 .icons{position:absolute;inset:auto 0 48px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 24px}
 .icons button{width:56px;height:56px;rotate:var(--r);filter:drop-shadow(0 6px 6px #0000004d);transition:scale var(--base) var(--expo)}.icons button:hover,.icons button:focus-visible{scale:1.2}.icons img{width:100%;height:100%;object-fit:contain;display:block}
-.land footer{position:absolute;inset:auto 0 14px;font-size:14px;font-weight:700;color:#fffc}.land footer a{color:inherit;margin-left:8px}
+.land footer{position:absolute;inset:auto 0 14px;font-size:14px;font-weight:700;color:#fffc}
 @media(min-width:1200px){.land{padding-bottom:40px}.icons{display:contents}.icons button{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s)}}
 /* tour */
 #tour{position:fixed;inset:0;z-index:20;display:none;overflow:hidden}#tour.show{display:block}
@@ -1672,7 +1672,7 @@ function homePage(){
   <p>Picklet Modded is a remake of Picklet, made with Claude. Every egg is free, the retired eggs are back, and there are 3D islands to explore with your friends!</p>
   <div class="acts"><button class="btn" data-play><svg viewBox="0 0 448 512" aria-hidden="true"><path d="M91 36C61 18 24 40 24 74v364c0 34 37 56 67 38l298-182c28-17 28-59 0-76z"/></svg>Play Now</button><button class="btn dim" data-page="fish3d"><svg viewBox="0 0 24 24"><path d="M12 1l10 5v12l-10 5L2 18V6zm0 2.300L5.500 6.500 12 9.800l6.500-3.300zM4 8.200v8.600l7 3.500v-8.600zm16 0l-7 3.500v8.600l7-3.500z" fill-rule="evenodd"/></svg>Fishing 3D</button></div>
   <div class="icons">${HOME.map(([id,l,t,r,s])=>{const i=find(id);return i?`<button data-demo="${esc(id)}" aria-label="Hatch ${i.name}" style="--x:${l}%;--y:${t}%;--r:${r}deg;--s:${s}rem"><img src="${ORIG.flat().find(o=>o.id===id).img}" alt="" draggable="false"></button>`:''}).join('')}</div>
-  <footer>A fan-made remake, not the official Picklet. <a href="https://github.com/FastyJay/picklet-modded" target="_blank" rel="noopener">GitHub</a></footer></div>`;
+  <footer>A fan-made remake, not the official Picklet.</footer></div>`;
   const l=[...main.querySelectorAll('.ltr')];l.forEach((e,k)=>{const at=c=>()=>{l.forEach((o,j)=>{o.className='ltr'+(c&&j===k?' up':c&&Math.abs(j-k)===1?' near':'')})};e.onpointerenter=at(1);e.onpointerleave=at(0)});
 }
 /* Tour: [page to show, button to point at, title, text] */
