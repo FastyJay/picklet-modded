@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Picklet Local</title>
-<link rel="icon" href="data:,">
+<title>Picklet Modded</title>
+<meta name="description" content="A remake of Picklet made with Claude. Everything is free, the retired eggs are back, and there are 3D islands!">
+<link rel="icon" href="https://hatchlix.com/favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@800&family=Sniglet&family=Fredoka:wght@400;600&family=Nunito:wght@600;800&family=Quicksand:wght@500;700&family=Inter:wght@400;700&display=swap">
 <style>
-:root{--font:Sniglet;--fast:.12s;--base:.2s;--slow:.45s;--expo:cubic-bezier(.16,1,.3,1);--bounce:cubic-bezier(.34,1.56,.64,1);--nav:#082a66;--panel:#0d3b87;--deep:#092c69;--b1:#1771cc;--b2:#0f3d92}
+:root{--font:Sniglet;--fast:.12s;--base:.2s;--slow:.45s;--expo:cubic-bezier(.16,1,.3,1);--bounce:cubic-bezier(.34,1.56,.64,1);--nav:#082a66;--panel:#0d377a;--deep:#092c69;--b1:#1771cc;--b2:#0f3d92}
 body.green{--nav:#0b4a35;--panel:#12694c;--deep:#0c5039;--b1:#22a06f;--b2:#0d5e45}
 body.dark{--nav:#141519;--panel:#26282f;--deep:#1b1d22;--b1:#30333b;--b2:#1b1d22}
 body.store{--nav:#654427;--panel:#7f5632;--deep:#5f3f25}
@@ -129,10 +130,6 @@ button.pill:hover{background:#0000009e}
 .icon.lock img{filter:brightness(0);opacity:.45}
 .icon b{position:absolute;right:-5px;bottom:-5px;min-width:20px;border-radius:12px;font-size:12px;padding:2px 5px;color:#222}
 .page{position:relative;max-width:1300px;margin:auto;padding:14px 18px}
-.banner{height:130px;border-radius:9px 9px 0 0;background:linear-gradient(#24eb27,#0a8f00)}
-.who{display:flex;gap:16px;align-items:flex-end;border-radius:0 0 9px 9px}
-.who img{width:92px;height:92px;object-fit:contain;margin-top:-50px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:11px;margin:12px 0 20px}.stats strong{display:block;font:800 22px Rubik}
 /* fishing */
 #beach{position:fixed;inset:0;z-index:4;display:none;background:#3cd3ff;user-select:none}#beach.show{display:block}
 #beach>canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -163,7 +160,7 @@ button.pill:hover{background:#0000009e}
 .cus{display:block;position:relative;flex:none}
 .cus img{position:absolute!important;inset:0;width:100%!important;height:100%!important;margin:0!important;object-fit:contain}
 .cus .b{filter:hue-rotate(var(--hue)) saturate(var(--sat)) brightness(var(--bri));transform:scale(var(--z))}
-.art .cus,.icon .cus,.board .cus{width:100%;height:100%}.row .cus{width:42px;height:42px}.who .cus{width:92px;height:92px;margin-top:-50px}
+.art .cus,.icon .cus,.board .cus{width:100%;height:100%}.row .cus{width:42px;height:42px}
 .ws{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;margin:12px 0 20px;align-items:start}
 .board{position:relative;aspect-ratio:1;border-radius:10px;background:repeating-conic-gradient(#0003 0 25%,#0001 0 50%) 0 0/28px 28px}
 .board canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
@@ -231,11 +228,49 @@ button.pill:hover{background:#0000009e}
 .code3{font:800 32px Rubik;letter-spacing:2px;background:var(--deep);border-radius:10px;padding:10px;margin:8px 0;user-select:all}
 .evt .btn:disabled{opacity:.5;cursor:default}#code3{width:170px;text-transform:uppercase}
 #view3~.bt{flex-wrap:wrap;right:190px}#view3~.bt .btn{white-space:nowrap}#info3{white-space:nowrap}
+/* profile */
+.prof{position:relative;padding:20px 28px 40px;container-type:inline-size}
+.block{background:var(--panel);border:4px solid #00000040;border-radius:10px;background-clip:border-box;box-shadow:0 4px 0 #0000001f}
+.top3{overflow:hidden}.star{height:208px;background:linear-gradient(to right bottom in oklab,#24eb27,#0a8f00);position:relative}
+.star::after{content:"";position:absolute;inset:0;background:url(https://assets.hatchlix.com/patterns/stars.svg) 0 0/64px;opacity:.15}
+.info{display:flex;align-items:flex-end;gap:20px;padding:0 20px 20px}
+.ava{position:relative;width:144px;height:144px;flex:none;margin-top:-47px;filter:drop-shadow(0 8px 8px #00000059)}.ava img,.ava .cus{width:100%;height:100%;object-fit:contain;display:block}
+.me{flex:1;min-width:0;padding-top:16px}.me label{display:flex;align-items:center;gap:10px;margin-left:-8px;cursor:text}
+.me input{font:800 48px/1.1 Rubik;letter-spacing:.025em;text-shadow:0 3px 12px #00000025;background:none;border:0;border-radius:8px;padding:0 8px;min-width:60px;max-width:100%;field-sizing:content;transition:background var(--fast)}
+.me label:hover input,.me input:focus{background:#00000030}.me label svg{width:18px;height:18px;flex:none;fill:#deebf7;opacity:.55}
+.me p{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0;font-size:15px;color:#deebf7}.me p svg{width:13px;height:15px;fill:currentColor;overflow:visible}.me p b{margin:0 2px;font-weight:400}
+.prof .btn,.land .btn{display:inline-flex;align-items:center;gap:7px;border-radius:12px;padding:10px 15px 13px;box-shadow:inset 0 0 0 3px #00000026,inset 0 -5px #0000002e}.prof .btn svg,.land .btn svg{width:17px;height:17px;fill:currentColor}
+.btn.blue{background:#2b7fff}.btn.dim{background:#004f3b}.info .acts{margin:0;gap:12px}
+.prof>h2{font-size:28px;line-height:1.25;margin:32px 0 12px;text-shadow:0 2px 4px #0000004d}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat{display:flex;align-items:center;gap:16px;padding:16px;font-size:15px;color:#deebf7}.stat i{width:56px;height:56px;flex:none;display:grid;place-items:center;filter:drop-shadow(0 2px 0 #00000026)}.stat i svg{height:42px;fill:currentColor;display:block}
+.stat strong{display:block;font-size:24px;line-height:30px;color:#fff;font-variant-numeric:tabular-nums}.stat strong span{font:700 32px/1 Inter,sans-serif;display:block;height:30px}
+@container(max-width:1024px){.stats{grid-template-columns:repeat(2,1fr)}.info{flex-wrap:wrap}.info .acts{width:100%;justify-content:flex-start}}
+@container(max-width:560px){.star{height:160px}.info{padding:0 14px 16px;gap:12px}.ava{width:112px;height:112px;margin-top:-64px}.me{flex-basis:100%;padding:0}.me input{font-size:34px}.stats{grid-template-columns:1fr;gap:10px}}
+.logo span{line-height:1;text-align:left}.logo small{display:block;font:800 15px Rubik;color:#7df0a8;margin-top:3px}nav button.logo{padding:2px 6px;margin:2px 0 12px;gap:9px}nav button.logo:hover{background:none;filter:brightness(1.12)}
+@media(min-width:1200px){nav{width:256px;padding:14px 12px}nav button{font-size:18px;padding:15px 20px;gap:16px;border-radius:12px}nav svg{width:20px;height:20px}nav button.logo{font-size:34px;gap:13px;margin-bottom:10px}.logo img{width:46px;height:46px}.logo small{font-size:18px}}
+@media(max-width:700px){nav{gap:0!important;padding:4px 2px!important}nav button{flex:1 1 0;min-width:0;padding:7px 0!important;font-size:min(11px,2.35vw)!important;text-align:center}.prof{padding:12px 12px 30px}}
+/* home page */
+body.home nav{display:none}
+.land{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px 200px;text-align:center;overflow:hidden}
+.land h1{font-size:clamp(50px,7.2vw,96px);line-height:1;text-shadow:0 3px 12px #00000025;cursor:default;user-select:none}.word{display:inline-block;white-space:nowrap}
+.ltr{display:inline-block;transition:translate .6s cubic-bezier(.22,1,.36,1),scale .5s var(--bounce)}.ltr.up{translate:0 -.05em;scale:1.15;transition-duration:.35s,.22s}.ltr.near{scale:.9;transition-duration:.2s}
+.land>p{max-width:640px;margin:18px 0 0;font-size:clamp(18px,1.6vw,24px);font-weight:700;line-height:1.38;text-wrap:balance;text-shadow:0 3px 12px #00000025}
+.land .acts{gap:16px;margin-top:24px}.land .btn{font-size:24px;padding:11px 19px 15px;gap:9px}.land .btn svg{width:22px;height:22px}
+.icons{position:absolute;inset:auto 0 48px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 24px}
+.icons button{width:56px;height:56px;rotate:var(--r);filter:drop-shadow(0 6px 6px #0000004d);transition:scale var(--base) var(--expo)}.icons button:hover,.icons button:focus-visible{scale:1.2}.icons img{width:100%;height:100%;object-fit:contain;display:block}
+.land footer{position:absolute;inset:auto 0 14px;font-size:14px;font-weight:700;color:#fffc}.land footer a{color:inherit;margin-left:8px}
+@media(min-width:1200px){.land{padding-bottom:40px}.icons{display:contents}.icons button{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s)}}
+/* tour */
+#tour{position:fixed;inset:0;z-index:20;display:none;overflow:hidden}#tour.show{display:block}
+.spot{position:absolute;border-radius:14px;box-shadow:0 0 0 3px #fff,0 0 0 200vmax #00102ea8;transition:left var(--slow) var(--expo),top var(--slow) var(--expo),width var(--slow) var(--expo),height var(--slow) var(--expo)}
+.tip{position:absolute;width:380px;max-width:calc(100vw - 24px);background:var(--panel);border:4px solid #00000040;border-radius:12px;padding:18px 20px;box-shadow:0 10px 30px #0006;transition:left var(--slow) var(--expo),top var(--slow) var(--expo)}
+.tip p{margin:8px 0 14px;font-size:17px;line-height:1.45}.tip .acts{margin:14px 0 0;justify-content:flex-end}.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:9px;background:#ffffff40;transition:width var(--base)}.dots i.on{width:22px;background:#5ee9b5}
 .calm *,.calm *::before{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
 </style>
 </head>
 <body class="store">
-<nav><div class="logo"><img src="https://hatchlix.com/favicon.svg" alt="">Picklet</div>
+<nav><button class="logo" data-home aria-label="Picklet Modded home page"><img src="https://hatchlix.com/favicon.svg" alt=""><span>Picklet<small>Modded</small></span></button>
 <button data-page="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="5"/><path d="M2 23c0-6 4-9 10-9s10 3 10 9z"/></svg>Profile</button>
 <button data-page="collection"><svg viewBox="0 0 24 24"><path d="M8 6V2h8v4h1v16H7V6zm2 0h4V4h-4zM1 6h4v16H1zm18 0h4v16h-4z"/></svg>Collection</button>
 <button data-page="store"><svg viewBox="0 0 24 24"><path d="M12 1c5 0 9 8 9 13a9 9 0 0 1-18 0C3 9 7 1 12 1z"/></svg>Store</button>
@@ -247,6 +282,7 @@ button.pill:hover{background:#0000009e}
 <main id="main"></main>
 <div id="beach"></div>
 <div id="modal" role="dialog" aria-modal="true"></div>
+<div id="tour"></div>
 <div id="hatch" role="dialog" aria-label="Egg opening"><canvas></canvas><div id="stage"></div></div>
 <script>
 const CDN='https://assets.hatchlix.com/';
@@ -288,18 +324,21 @@ const T1=33.6111,T2=49.2685;
 const POS=[[18.75,-1.5,T1],[18.75,-.5,T1],[18.75,.5,T1],[18.75,1.5,T1],[50,-1,T1],[50,0,T1],[50,1,T1],[81.25,-1,T1],[81.25,0,T1],[81.25,1,T1],[18.75,-1,T2],[18.75,0,T2],[18.75,1,T2],...[50,81.25].flatMap(c=>[-1.5,-.5,.5,1.5].map(o=>[c,o,T2]))];
 const FONTS=['Sniglet','Fredoka','Nunito','Quicksand','Inter'],THEMES=['picklet','green','dark'];
 const ALT=/[?&]player=([2-9])/.exec(location.search)?.[1],KEY='picklet-local'+(ALT?'-'+ALT:''); // ?player=2 is a second player with its own save
-let S={own:{},opened:0,name:'Player'+(ALT?' '+ALT:''),avatar:ALT?'colors/Red':'colors/Yellow'};
-try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+let S={own:{},opened:0,name:'Player'+(ALT?' '+ALT:''),avatar:ALT?'colors/Red':'default'};
+let FRESH=!ALT; // nothing saved in this browser yet
+try{const s=localStorage.getItem(KEY);if(s){S={...S,...JSON.parse(s)};FRESH=false}}catch(e){}
+if(S.avatar==='colors/Yellow'&&!S.own[S.avatar])S.avatar='default'; // the old default icon
 if(!FONTS.includes(S.font))S.font='Sniglet';
 if(!THEMES.includes(S.theme))S.theme='picklet';
 S.motion=S.motion||'system';
 S.retired=S.retired==='on'?'on':'off';
 S.mods=S.mods||{}; // workshop: edited and new icons by id
+if(!FRESH)S.joined=S.joined||Date.now();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
-let page='store',instant=false,auto=false,luck=1,timer=0,q='',rar='',sel='',seen=false,ready=false,running=false;
+let page=FRESH?'home':ALT?'fish3d':'profile',instant=false,auto=false,luck=1,timer=0,q='',rar='',sel='',seen=false,ready=false,running=false;
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal'),hatch=$('#hatch'),stage=$('#stage'),cv=$('#hatch canvas'),cx=cv.getContext('2d');
 const layers=(m,name)=>`<i class="cus" style="--hue:${m.hue}deg;--sat:${m.sat}%;--bri:${m.bri}%;--z:${m.zoom/100}"><img class="b" src="${m.base}" alt="${name}">${m.paint?`<img src="${m.paint}" alt="">`:''}</i>`;
-const pic=i=>i.mod?layers(i.mod,i.name):`<img src="${i.img}" alt="${i.name}">`,find=id=>ALL.find(i=>i.id===id);
+const pic=i=>i.mod?layers(i.mod,i.name):`<img src="${i.img}" alt="${i.name}">`,DEF={id:'default',name:'Picklet',rarity:'Pickled',img:'https://hatchlix.com/favicon.svg'},find=id=>id==='default'?DEF:ALL.find(i=>i.id===id);
 const calm=()=>S.motion==='less'||(S.motion==='system'&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 // Same rounding as the real reveal: whole numbers from 1% up, two significant digits below
 const share=(i,egg)=>{const n=egg.items.reduce((a,j)=>a+j.w,0),r=n?i.w/n*100:0;return r===0?'0%':r>=1?Math.round(r)+'%':Number(r.toPrecision(2))+'%'};
@@ -370,10 +409,10 @@ function particles(rarity,speed){
   raf=requestAnimationFrame(tick);
 }
 
-function openEgg(k,again){
-  clearTimeout(timer);closeModal();if(!again)running=auto;
-  const egg=SHOP[k],item=roll(egg),isNew=!S.own[item.id],speed=instant?.6:1,big=BIG.includes(item.rarity);
-  new Image().src=item.img;grant(item);S.opened++;save();
+function openEgg(k,again,demo){
+  clearTimeout(timer);closeModal();if(!again)running=auto&&!demo;
+  const egg=SHOP[k],item=demo||roll(egg),isNew=!demo&&!S.own[item.id],speed=instant?.6:1,big=BIG.includes(item.rarity);
+  new Image().src=item.img;if(!demo){grant(item);S.opened++;save()}
   stopFx();ready=false;stage.innerHTML='';
   hatch.classList.remove('big','ready');hatch.classList.add('show');
   hatch.style.setProperty('--speed',speed);hatch.style.setProperty('--hatch',instant?'.75s':'2s');hatch.style.setProperty('--rarity',COLORS[item.rarity]);hatch.style.setProperty('--tint',TINT[item.rarity]||'#000');
@@ -410,11 +449,12 @@ function openMany(k,n){
 }
 function settings(){
   const group=(key,vals,labels)=>`<div class="opts">${vals.map((v,i)=>`<button class="opt ${S[key]===v?'on':''}" data-set="${key},${v}" ${key==='font'?`style="font-family:${v}"`:''}>${labels[i]}</button>`).join('')}</div>`;
-  show(`<button class="x" data-close aria-label="Close">&times;</button><h2>Display</h2><h3>Theme</h3>${group('theme',THEMES,['Picklet','Green','Dark'])}<h3>Font</h3>${group('font',FONTS,FONTS)}<h3>Motion</h3>${group('motion',['system','full','less'],['Match my system','Always animate','Reduce motion'])}<h3>Retired eggs</h3><p style="margin:4px 0">Put old event eggs back on the store shelves</p>${group('retired',['off','on'],['Hide','Show in store'])}`,true);
+  show(`<button class="x" data-close aria-label="Close">&times;</button><h2>Display</h2><h3>Theme</h3>${group('theme',THEMES,['Picklet','Green','Dark'])}<h3>Font</h3>${group('font',FONTS,FONTS)}<h3>Motion</h3>${group('motion',['system','full','less'],['Match my system','Always animate','Reduce motion'])}<h3>Retired eggs</h3><p style="margin:4px 0">Put old event eggs back on the store shelves</p>${group('retired',['off','on'],['Hide','Show in store'])}<h3>Tour</h3><div class="opts"><button class="opt" data-tour="0">Take the tour</button></div>`,true);
 }
+const TITLES={profile:'Profile',collection:'Collection',store:'Store',islands:'Islands',fish3d:'Fishing 3D',event:'Snowfest',workshop:'Workshop'};
 function apply(){
   document.body.className=[page,S.theme,calm()?'calm':''].join(' ');
-  document.documentElement.style.setProperty('--font',S.font);
+  document.documentElement.style.setProperty('--font',S.font);document.title=(TITLES[page]?TITLES[page]+' | ':'')+'Picklet Modded';
   document.querySelectorAll('nav [data-page]').forEach(b=>b.classList.toggle('on',b.dataset.page===page));
 }
 const PADLOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V7a6 6 0 0 1 12 0v3h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zm3 0h6V7a3 3 0 0 0-6 0z"/></svg>';
@@ -436,6 +476,7 @@ function tog(key,on,label){return`<button class="pill ${on?'on':''}" role="switc
 function render(){
   apply();
   const unlocked=ALL.filter(i=>S.own[i.id]).length;
+  if(page==='home')return homePage();
   if(page==='store'){
     main.innerHTML=`<div class="shop"><div class="top">${tog('instant',instant,'Instant Open')}${tog('auto',auto,'Auto Open')}<span class="gap"></span><span class="pill plain"><img src="${CDN}images/jewel_v1.svg" alt="Jewels">&infin;</span><span class="pill plain"><img src="${CDN}images/coin.svg" alt="Coins">&infin;</span></div>
     <div class="shelves ${seen?'seen':''}">${POS.slice(0,S.retired==='on'?POS.length:13).map(([c,o,t],k)=>{const e=SHOP[k];return`<div class="slot" style="left:calc(${c}% + ${o}*var(--spacing));top:${t}%"><div class="drop" style="--i:${k}">${e?`<button class="egg" data-open="${k}" aria-label="Open ${e.name} egg"><img src="${e.art}" alt=""></button><button class="odds" data-odds="${k}" aria-label="${e.name} odds">i</button><span class="tag"><img src="${CDN}images/coin.svg" alt="">0</span>`:`<button class="egg" data-luck aria-label="Change luck"><img src="${CDN}powerups/2xluck.webp" alt=""></button><span class="tag" id="luck">Luck ${luck}x</span>`}</div></div>`}).join('')}</div></div>`;
@@ -451,7 +492,8 @@ function render(){
   if(page==='event')eventPage();if(page==='fish3d')F3.page();
   if(page==='workshop')workshop();
   if(page==='profile'){
-    main.innerHTML=`<div class="pattern"></div><div class="page"><div class="banner"></div><div class="card who">${pic(find(S.avatar)||find('colors/Yellow'))}<input class="field" id="name" maxlength="24" aria-label="Name"></div><h2 style="margin-top:20px">Stats</h2><div class="stats"><div class="card">Icons Unlocked<strong>${unlocked}</strong></div><div class="card">Coins<strong>&infin;</strong></div><div class="card">Jewels<strong>&infin;</strong></div><div class="card">Packs Opened<strong>${S.opened.toLocaleString()}</strong></div></div><button class="btn red" data-reset>Reset progress</button></div>`;
+    const inf='<span aria-label="Infinite">&infin;</span>',stat=(icon,col,label,v)=>`<div class="block stat"><i style="color:${col}">${icon}</i><div>${label}<strong>${v}</strong></div></div>`;
+    main.innerHTML=`<div class="pattern"></div><div class="prof"><section class="block top3"><div class="star"></div><div class="info"><div class="ava">${pic(find(S.avatar)||DEF)}</div><div class="me"><label title="Change your name"><input id="name" maxlength="24" aria-label="Your name" autocomplete="off" spellcheck="false"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M363 21l128 128-54 54L309 75zM275 109l128 128-229 229c-6 6-13 10-21 12L24 511c-14 4-27-9-23-23l33-129c2-8 6-15 12-21z"/></svg></label><p><svg viewBox="0 0 448 512" aria-hidden="true"><path d="M245.9-25.9c-13.4-8.2-30.3-8.2-43.7 0-24.4 14.9-39.5 18.9-68.1 18.3-15.7-.4-30.3 8.1-37.9 21.9-13.7 25.1-24.8 36.2-49.9 49.9-13.8 7.5-22.2 22.2-21.9 37.9 .7 28.6-3.4 43.7-18.3 68.1-8.2 13.4-8.2 30.3 0 43.7 14.9 24.4 18.9 39.5 18.3 68.1-.4 15.7 8.1 30.3 21.9 37.9 22.1 12.1 33.3 22.1 45.1 41.5L42.7 458.5c-5.9 11.9-1.1 26.3 10.7 32.2l86 43c11.5 5.7 25.5 1.4 31.7-9.8l52.8-95.1 52.8 95.1c6.2 11.2 20.2 15.6 31.7 9.8l86-43c11.9-5.9 16.7-20.3 10.7-32.2l-48.6-97.2c11.7-19.4 23-29.4 45.1-41.5 13.8-7.5 22.2-22.2 21.9-37.9-.7-28.6 3.4-43.7 18.3-68.1 8.2-13.4 8.2-30.3 0-43.7-14.9-24.4-18.9-39.5-18.3-68.1 .4-15.7-8.1-30.3-21.9-37.9-25.1-13.7-36.2-24.8-49.9-49.9-7.5-13.8-22.2-22.2-37.9-21.9-28.6 .7-43.7-3.4-68.1-18.3zM224 96a96 96 0 1 1 0 192 96 96 0 1 1 0-192z"/></svg>Player <b>&bull;</b> <svg viewBox="0 0 448 512" aria-hidden="true"><path d="M128 0c17.7 0 32 14.3 32 32l0 32 128 0 0-32c0-17.7 14.3-32 32-32s32 14.3 32 32l0 32 32 0c35.3 0 64 28.7 64 64l0 288c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 128C0 92.7 28.7 64 64 64l32 0 0-32c0-17.7 14.3-32 32-32zM64 224l0 64 64 0 0-64zm128 0l0 64 64 0 0-64zm128 0l0 64 64 0 0-64zM64 352l0 64 64 0 0-64zm128 0l0 64 64 0 0-64zm128 0l0 64 64 0 0-64z"/></svg>Joined ${new Date(S.joined||Date.now()).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</p></div><div class="acts"><button class="btn" data-page="fish3d"><svg viewBox="0 0 24 24"><path d="M12 1l10 5v12l-10 5L2 18V6zm0 2.300L5.500 6.500 12 9.800l6.500-3.300zM4 8.200v8.600l7 3.500v-8.600zm16 0l-7 3.500v8.600l7-3.500z" fill-rule="evenodd"/></svg>Fishing 3D</button><button class="btn blue" data-page="event"><svg viewBox="0 0 24 24"><path d="M11 1h2v4l2-2 1.500 1.500L13 8v2.300l2-1.200 1-4.600 2 .5-.7 2.700 3.500-2 1 1.700-3.500 2 2.700.7-.5 2-4.700-1.200-2 1.100 2 1.200 4.700-1.200.5 2-2.700.7 3.500 2-1 1.700-3.500-2 .7 2.700-2 .5-1-4.600-2-1.200V16l3.500 3.500L15 21l-2-2v4h-2v-4l-2 2-1.500-1.500L11 16v-2.300l-2 1.200-1 4.600-2-.5.7-2.700-3.500 2-1-1.700 3.500-2-2.700-.7.5-2 4.700 1.200 2-1.200-2-1.100-4.700 1.200-.5-2 2.700-.7-3.500-2 1-1.700 3.500 2L6 5l2-.5 1 4.600 2 1.200V8L7.500 4.500 9 3l2 2z"/></svg>Event</button><button class="btn gray" data-reset>Reset progress</button></div></div></section><h2>Stats</h2><div class="stats">${stat('<svg viewBox="0 0 512 512" aria-hidden="true"><path d="M256 0c11.2 0 21.7 5.9 27.4 15.5l96 160c5.9 9.9 6.1 22.2 .4 32.2S363.5 224 352 224l-192 0c-11.5 0-22.2-6.2-27.8-16.2s-5.5-22.3 .4-32.2l96-160C234.3 5.9 244.8 0 256 0zM128 272a112 112 0 1 1 0 224 112 112 0 1 1 0-224zm200 16l112 0c22.1 0 40 17.9 40 40l0 112c0 22.1-17.9 40-40 40l-112 0c-22.1 0-40-17.9-40-40l0-112c0-22.1 17.9-40 40-40z"/></svg>','#c4b4ff','Icons Unlocked',unlocked.toLocaleString())}${stat('<svg viewBox="0 0 512 512" aria-hidden="true"><path d="M128 96l0-16c0-44.2 86-80 192-80S512 35.8 512 80l0 16c0 30.6-41.3 57.2-102 70.7-2.4-2.8-4.9-5.5-7.4-8-15.5-15.3-35.5-26.9-56.4-35.5-41.9-17.5-96.5-27.1-154.2-27.1-21.9 0-43.3 1.4-63.8 4.1-.2-1.3-.2-2.7-.2-4.1zM432 353l0-46.2c15.1-3.9 29.3-8.5 42.2-13.9 13.2-5.5 26.1-12.2 37.8-20.3l0 15.4c0 26.8-31.5 50.5-80 65zm0-96l0-33c0-4.5-.4-8.8-1-13 15.5-3.9 30-8.6 43.2-14.2s26.1-12.2 37.8-20.3l0 15.4c0 26.8-31.5 50.5-80 65zM0 240l0-16c0-44.2 86-80 192-80s192 35.8 192 80l0 16c0 44.2-86 80-192 80S0 284.2 0 240zm384 96c0 44.2-86 80-192 80S0 380.2 0 336l0-15.4c11.6 8.1 24.5 14.7 37.8 20.3 41.9 17.5 96.5 27.1 154.2 27.1s112.3-9.7 154.2-27.1c13.2-5.5 26.1-12.2 37.8-20.3l0 15.4zm0 80.6l0 15.4c0 44.2-86 80-192 80S0 476.2 0 432l0-15.4c11.6 8.1 24.5 14.7 37.8 20.3 41.9 17.5 96.5 27.1 154.2 27.1s112.3-9.7 154.2-27.1c13.2-5.5 26.1-12.2 37.8-20.3z"/></svg>','#ffd230','Coins',inf)}${stat('<svg viewBox="0 0 512 512" aria-hidden="true"><path d="M328 112l-144 0-37.3-74.5c-1.8-3.6-2.7-7.6-2.7-11.6 0-14.3 11.6-25.9 25.9-25.9L342.1 0c14.3 0 25.9 11.6 25.9 25.9 0 4-.9 8-2.7 11.6L328 112zM169.6 160l172.8 0 48.7 40.6C457.6 256 496 338 496 424.5 496 472.8 456.8 512 408.5 512l-305.1 0C55.2 512 16 472.8 16 424.5 16 338 54.4 256 120.9 200.6L169.6 160zM260 224c-11 0-20 9-20 20l0 4c-28.8 .3-52 23.7-52 52.5 0 25.7 18.5 47.6 43.9 51.8l41.7 7c6 1 10.4 6.2 10.4 12.3 0 6.9-5.6 12.5-12.5 12.5L216 384c-11 0-20 9-20 20s9 20 20 20l24 0 0 4c0 11 9 20 20 20s20-9 20-20l0-4.7c25-4.1 44-25.7 44-51.8 0-25.7-18.5-47.6-43.9-51.8l-41.7-7c-6-1-10.4-6.2-10.4-12.3 0-6.9 5.6-12.5 12.5-12.5l47.5 0c11 0 20-9 20-20s-9-20-20-20l-8 0 0-4c0-11-9-20-20-20z"/></svg>','#5ee9b5','Lifetime Coins',inf)}${stat('<svg viewBox="0 0 384 512" aria-hidden="true"><path d="M192 496C86 496 0 394 0 288 0 176 64 16 192 16S384 176 384 288c0 106-86 208-192 208zM154.8 134c6.5-6 7-16.1 1-22.6s-16.1-7-22.6-1c-23.9 21.8-41.1 52.7-52.3 84.2-11.2 31.6-16.9 65.1-16.9 93.5 0 8.8 7.2 16 16 16s16-7.2 16-16c0-24.5 5-54.4 15.1-82.8 10.1-28.5 25-54.1 43.7-71.2z"/></svg>','#ffa1ad','Packs Opened',S.opened.toLocaleString())}</div></div>`;
     $('#name').value=S.name;$('#name').oninput=e=>{S.name=e.target.value;save()};
   }
 }
@@ -460,7 +502,12 @@ hatch.addEventListener('click',dismiss);
 document.addEventListener('click',e=>{
   if(e.target===modal)return closeModal();
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.page){page=d.page;seen=false;render()}
+  if('home'in d)go('home');
+  else if('play'in d){if(FRESH){FRESH=false;S.joined=Date.now();save()}go('profile');if(!S.toured)tour(0)}
+  else if(d.tour)tour(+d.tour);
+  else if('tourend'in d)tourEnd();
+  else if(d.demo)openEgg(SHOP.findIndex(e=>e&&e.items.some(i=>i.id===d.demo)),false,find(d.demo));
+  else if(d.page){page=d.page;seen=false;render()}
   else if(d.open)instant?openEgg(+d.open):ask(+d.open);
   else if(d.go)openEgg(+d.go);
   else if(d.odds)odds(+d.odds);
@@ -478,8 +525,8 @@ document.addEventListener('click',e=>{
   else if(d.get){grant(find(d.get));save();refresh()}
   else if(d.avatar){S.avatar=d.avatar;save();refresh()}
   else if('all'in d){ALL.forEach(i=>{if(!S.own[i.id])grant(i)});save();refresh()}
-  else if('reset'in d)show('<h2>Reset everything?</h2><p>This clears your local collection.</p><div class="acts"><button class="btn gray" data-close>Cancel</button><button class="btn red" data-wipe>Reset</button></div>');
-  else if('wipe'in d){Object.assign(S,{own:{},opened:0,avatar:'colors/Yellow',fish:[],rods:[],rod:'',index:{},snow:{score:0,crowns:0,kos:0,deaths:0,gifts:0,colors:{}},d3:{eggs:[],dive:0,sky:'auto'}});sel='';save();closeModal();render()}
+  else if('reset'in d)show('<h2>Reset everything?</h2><p>This clears everything you saved in this browser.</p><div class="acts"><button class="btn gray" data-close>Cancel</button><button class="btn red" data-wipe>Reset</button></div>');
+  else if('wipe'in d){Object.assign(S,{own:{},opened:0,avatar:'default',fish:[],rods:[],rod:'',index:{},snow:{score:0,crowns:0,kos:0,deaths:0,gifts:0,colors:{}},d3:{eggs:[],dive:0,sky:'auto'}});sel='';save();closeModal();render()}
   else if(d.tog){const on=d.tog==='auto'?(auto=!auto):(instant=!instant);b.classList.toggle('on',on);b.setAttribute('aria-checked',on)}
 });
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&hatch.classList.contains('show')){e.preventDefault();return dismiss()}if(e.key==='Escape'){closeModal();if(hatch.classList.contains('show'))closeHatch()}});
@@ -574,7 +621,7 @@ function wsAct(a){
   else if(act==='remove'){const own=draft.id.startsWith('custom/');show(`<h2>${own?'Delete this icon?':'Restore the original?'}</h2><p>${own?'It will be gone from your eggs and collection.':'Your changes to this icon will be removed.'}</p><div class="acts"><button class="btn gray" data-close>Cancel</button><button class="btn red" data-ws="gone">${own?'Delete':'Restore'}</button></div>`)}
   else if(act==='gone'){
     const id=draft.id,own=id.startsWith('custom/');delete S.mods[id];
-    if(own){delete S.own[id];if(S.avatar===id)S.avatar='colors/Yellow';if(sel===id)sel=''}
+    if(own){delete S.own[id];if(S.avatar===id)S.avatar='default';if(sel===id)sel=''}
     save();rebuild();closeModal();if(own){draft=fresh();undo=[]}else loadDraft(id);render();
   }
 }
@@ -633,7 +680,7 @@ function beachUi(){
 function enterBeach(){
   sprite('water',ISL+'water.svg',256,256);sprite('sand',ISL+'tiles/sand.svg',64,64);sprite('planks',ISL+'tiles/woodplanks.svg',64,64);sprite('rock',ISL+'props/rock.svg',160,158);sprite('streetlamp',ISL+'props/streetlamp.svg',51,180);sprite('leave',ISL+'objects/island.svg',96,96);
   RODS.forEach(r=>{sprite('rod'+r.id,r.img,64,64);sprite('cast'+r.id,`${ISL}fishing/rodsnoline/${r.id}.svg`,64,64);sprite('bob'+r.id,`${ISL}fishing/bobs/${r.id}.svg`)});FISH.forEach(f=>sprite('fish'+f.id,f.img));
-  const me=find(S.avatar)||find('colors/Yellow'),m=me.mod;sprite('@'+me.img,me.img,64,64);if(m&&m.paint)sprite('@'+m.paint,m.paint,64,64);
+  const me=find(S.avatar)||DEF,m=me.mod;sprite('@'+me.img,me.img,64,64);if(m&&m.paint)sprite('@'+m.paint,m.paint,64,64);
   beachUi();beach.classList.add('show');
   B={x:1536,y:512,cx:1536,cy:512,keys:{},tw:[],fx:[],zoom:1,amt:0,focus:[0,0],rod:0,cast:null,state:'walk',pier:null,near:false,mid:null,last:performance.now(),now:0,shake:0,me};
   B.raf=requestAnimationFrame(tickBeach);
@@ -855,7 +902,7 @@ function enterSnow(){
   beach.innerHTML=`<canvas></canvas><div class="bt"><button class="btn" data-snow="leave">Teleporter</button></div><div class="match" role="status"><span id="mlabel"></span><b id="mtime"></b></div><div class="hp"><i><u></u></i><b>100</b></div><div class="feed" id="feed"></div><div class="bl"><button class="btn" data-snow="stats" aria-label="Your Snowfest stats">&#10052; <span id="sscore">${S.snow.score.toLocaleString()}</span></button><button class="btn" data-snow="sound">Sound: ${S.sound==='off'?'off':'on'}</button></div><div id="mid"></div><div id="board"></div><div id="respawn"><div><b>Respawning...</b><i><u></u></i></div></div>`;
   beach.classList.add('show');
   G={now:0,last:performance.now(),keys:{},phase:'waiting',clock:0,mouse:null,mid:null,players:[],nextGift:0,join:700};snowMap(true);
-  G.me=fighter(S.name||'Player',find(S.avatar)||find('colors/Yellow'),1);G.me.x=G.W/2;G.me.y=G.H/2;G.players=[G.me];
+  G.me=fighter(S.name||'Player',find(S.avatar)||DEF,1);G.me.x=G.W/2;G.me.y=G.H/2;G.players=[G.me];
   const icons=ALL.filter(i=>!i.mod&&i.img!==MYSTERY).sort(()=>Math.random()-.5),n=5+Math.floor(Math.random()*3); // 5 to 7 bots, so always 6 or more in the lobby
   G.queue=[...BOTS].sort(()=>Math.random()-.5).slice(0,n).map((name,k)=>[name,icons[k],.55+Math.random()*.45]);
   G.players.concat(G.queue.map(q=>({icon:q[1]}))).forEach(p=>{const m=p.icon.mod;sprite('@'+p.icon.img,p.icon.img,64,64);if(m&&m.paint)sprite('@'+m.paint,m.paint,64,64)});
@@ -879,7 +926,7 @@ function snowStats(){
   const s=S.snow;show(`${X}<h2>Snowfest</h2><div class="four three"><div><img src="${GIFTS[0].img}" alt=""><b>${s.gifts.toLocaleString()}</b><small>Gifts collected</small></div><div>&#10052;<b>${s.score.toLocaleString()}</b><small>Snow score</small></div><div>&#128081;<b>${s.crowns.toLocaleString()}</b><small>Snow crowns</small></div></div><div class="four two2"><div><b>${s.kos.toLocaleString()}</b><small>Knockouts</small></div><div><b>${s.deaths.toLocaleString()}</b><small>Deaths</small></div></div><div class="four five">${GIFTS.map(g=>`<div><img src="${g.img}" alt="${g.name}"><b>${(s.colors[g.id]||0).toLocaleString()}</b><small style="color:${g.c}">${g.rarity}</small><small>${g.w}%</small></div>`).join('')}</div>`,true);
 }
 function eventPage(){
-  main.innerHTML=`<div class="pattern"></div><div class="page evt"><img src="${CDN}islandpreviews/snowball.webp" alt="Snowball Fight"><h1>Snowfest</h1><p class="sky">Never ends in the local version!</p><p>Collect gifts, knock out the other players, and come out on top.</p><div class="acts" style="justify-content:flex-start"><button class="btn" data-snow="enter">Join Event</button><button class="btn gray" data-snow="stats">My Stats</button></div>
+  main.innerHTML=`<div class="pattern"></div><div class="page evt"><img src="${CDN}islandpreviews/snowball.webp" alt="Snowball Fight"><h1>Snowfest</h1><p class="sky">Never ends in Picklet Modded!</p><p>Collect gifts, knock out the other players, and come out on top.</p><div class="acts" style="justify-content:flex-start"><button class="btn" data-snow="enter">Join Event</button><button class="btn gray" data-snow="stats">My Stats</button></div>
   <h2>How to Play</h2><p>Move with <b>WASD</b> or the arrow keys and hold <b>Shift</b> to sprint. Aim with the mouse and click to throw. Press <b>Enter</b> near a gift to pick it up. Hold <b>Tab</b> to see the scores.</p><p>Bots fill the lobby, so there are always at least ${SB.min} players. Each round lasts 3 minutes, and the most knockouts wins a Snow Crown.</p>
   <h2>What To Collect</h2>${GIFTS.map(g=>`<div class="row"><img src="${g.img}" alt=""><span>${g.name}<small style="color:${g.c}">${g.rarity} &middot; ${g.w}% chance</small></span><span style="text-align:right">+${g.score} snow score${g.coins?`<small style="color:${g.c}">+${g.coins.toLocaleString()} coins</small>`:''}</span></div>`).join('')}</div>`;
 }
@@ -1354,7 +1401,7 @@ function join(want){
 let again=null;
 function quit(){const n=N;N=null;if(n){clearInterval(n.beat);n.ws.close()}}
 const who=id=>id===N.id?D.me:D.others.get(id);
-function arrive(m){const icon=find(m.icon),q=person(m.name,icon&&!icon.id.startsWith('ws')&&icon.img?icon:find('colors/Yellow'),m.s?m.s[0]:0,m.s?m.s[2]:38);Object.assign(q,{net:m.id,snaps:[],rodId:null,line:null});if(m.s)q.snaps.push({t:0,d:m.s});D.others.set(m.id,q);bots()}
+function arrive(m){const icon=find(m.icon),q=person(m.name,icon&&!icon.id.startsWith('ws')&&icon.img?icon:DEF,m.s?m.s[0]:0,m.s?m.s[2]:38);Object.assign(q,{net:m.id,snaps:[],rodId:null,line:null});if(m.s)q.snaps.push({t:0,d:m.s});D.others.set(m.id,q);bots()}
 function gone(q){q.sides.forEach(e=>e.remove());q.tag.remove()}
 function got(m){
   if(m.t==='no'){N.why=m.why;note(m.why);const n=N;N=null;clearInterval(n.beat);n.ws.close();return}
@@ -1427,7 +1474,7 @@ function enter(){
   if(!R){beach.classList.remove('show');beach.innerHTML='';return show('<h2>3D is not available</h2><p>Your browser could not start 3D graphics. Try turning on hardware acceleration in its settings.</p><button class="btn" data-close>OK</button>')}
   const w=build();D={R,canvas,holes:$('#holes'),tags:$('#tags'),solids:[...w.solids],now:0,last:performance.now(),keys:{},state:'walk',tw:[],bits:[],rings:[],later:[],fly:[],pals:[],yaw:0,pitch:.32,zoom:17,dist:17,fov:0,fv:0,shake:0,mid:null,day:.13,drive:null,cast:null,round:null,near:null,spot:null,others:new Map()};
   try{D.ac=new (window.AudioContext||window.webkitAudioContext)();loadSounds(D.ac)}catch(e){}
-  const icon=find(S.avatar)||find('colors/Yellow');D.me=person(S.name||'Player',icon,0,38,{gold:S.d3.eggs.length>=EGGPOS.length});
+  const icon=find(S.avatar)||DEF;D.me=person(S.name||'Player',icon,0,38,{gold:S.d3.eggs.length>=EGGPOS.length});
   D.icons=ALL.filter(i=>!i.mod&&i.img!==MYSTERY).sort(()=>random()-.5);bots();const add=(n,x,z,o)=>D.pals.push(person(n,D.icons.pop(),x,z,o));
   add('Rod Shop',8,-13.5,{y:w.s1,job:'shop'});add('Fish Market',30,-13.5,{y:w.s2,job:'shop'});
   D.boats=[[14,96,0],[-20,84,.6],[150,-94,2]].map(([x,z,yaw])=>{const s={bounce:0};D.solids.push(s);return{x,z,yaw,v:0,s}});D.boats.forEach(parkBoat);
@@ -1609,13 +1656,51 @@ beach.addEventListener('contextmenu',e=>{if(D)e.preventDefault()});
 beach.addEventListener('click',e=>{if(D&&e.target.closest('button'))document.activeElement?.blur()});
 
 function page3(){
-  const i=find(S.avatar)||find('colors/Yellow'),c=S.d3.eggs.length>=EGGPOS.length?'#fbbf24':COLORS[i.rarity],n=S.d3.eggs.length;
+  const i=find(S.avatar)||DEF,c=S.d3.eggs.length>=EGGPOS.length?'#fbbf24':COLORS[i.rarity],n=S.d3.eggs.length;
   main.innerHTML=`<div class="pattern"></div><div class="page evt"><div class="hero3"><div class="spin3">${[0,90,180,270].map(a=>`<div style="background:${c};transform:rotateY(${a}deg) translateZ(60px)">${pic(i)}</div>`).join('')}<div style="background:${c};transform:rotateX(90deg) translateZ(60px)"></div></div></div>
   <h1>Fishing 3D</h1><p class="sky">You are a cube with your icon on every side!</p><p>Fish from the piers or a boat, climb the rainbow tower and dive off, swim down to treasure chests, and hunt for 10 hidden eggs. Your rods, fish and index are shared with The Beach.</p>
   <div class="acts" style="justify-content:flex-start"><button class="btn" data-d3="enter">Play solo</button></div><h2>Play online</h2><p>In public servers everyone uses quick chat. In a private server only people with your code can join, and you can type.</p><div class="acts" style="justify-content:flex-start"><button class="btn" data-net data-d3="public">Join public server</button><button class="btn" data-net data-d3="create">Create private server</button><input id="code3" class="field" maxlength="14" placeholder="FISH-XXXXXX" aria-label="Private server code" autocomplete="off"><button class="btn gray" data-net data-d3="code">Join with code</button></div><p id="net3msg" role="status"></p><div id="net3"></div><p style="opacity:.8">Want to test it by yourself? <button data-d3="second" style="text-decoration:underline">Open a second player</button></p><div class="stats"><div class="card">Hidden eggs<strong>${n} / ${EGGPOS.length}</strong></div><div class="card">Best dive<strong>${S.d3.dive?S.d3.dive+' / 10':'None yet'}</strong></div><div class="card">Fish found<strong>${FISH.filter(f=>S.index[f.id]).length} / ${FISH.length}</strong></div></div><h2>Controls</h2>${keyList()}</div>`;netList();poll();
 }
 return{act,page:page3,leave,frame,H,move,world:()=>world,reelIn,cast,use,chat,net:()=>N,send};
 })();
+/* Home page */
+const go=p=>{page=p;seen=false;render();main.scrollTop=0};
+// icon | left % | top % | tilt | size in rem. The retired ones are the point of this version
+const HOME=[['stpatricks/Lucky Dragon',6,9,10,7],['dessert/Cookie',23,7,-11,5.5],['spooky/Pumpkin King',4,47,8,6.5],['colors/Rainbow',17,70,-9,6],['easter/Bee',86,11,-10,6],['space/Saturn',69,6,9,6.5],['food/Classic Golden Pickle',86,46,8,7],['autumn/Autumn Dragon',73,69,-8,7]];
+function homePage(){
+  main.innerHTML=`<div class="pattern"></div><div class="land"><h1 aria-label="Picklet Modded">${['Picklet','Modded'].map(w=>`<span class="word" aria-hidden="true">${[...w].map(c=>`<span class="ltr">${c}</span>`).join('')}</span>`).join(' ')}</h1>
+  <p>Picklet Modded is a remake of Picklet, made with Claude. Every egg is free, the retired eggs are back, and there are 3D islands to explore with your friends!</p>
+  <div class="acts"><button class="btn" data-play><svg viewBox="0 0 448 512" aria-hidden="true"><path d="M91 36C61 18 24 40 24 74v364c0 34 37 56 67 38l298-182c28-17 28-59 0-76z"/></svg>Play Now</button><button class="btn dim" data-page="fish3d"><svg viewBox="0 0 24 24"><path d="M12 1l10 5v12l-10 5L2 18V6zm0 2.300L5.500 6.500 12 9.800l6.500-3.300zM4 8.200v8.600l7 3.500v-8.600zm16 0l-7 3.500v8.600l7-3.500z" fill-rule="evenodd"/></svg>Fishing 3D</button></div>
+  <div class="icons">${HOME.map(([id,l,t,r,s])=>{const i=find(id);return i?`<button data-demo="${esc(id)}" aria-label="Hatch ${i.name}" style="--x:${l}%;--y:${t}%;--r:${r}deg;--s:${s}rem"><img src="${ORIG.flat().find(o=>o.id===id).img}" alt="" draggable="false"></button>`:''}).join('')}</div>
+  <footer>A fan-made remake, not the official Picklet. <a href="https://github.com/FastyJay/picklet-modded" target="_blank" rel="noopener">GitHub</a></footer></div>`;
+  const l=[...main.querySelectorAll('.ltr')];l.forEach((e,k)=>{const at=c=>()=>{l.forEach((o,j)=>{o.className='ltr'+(c&&j===k?' up':c&&Math.abs(j-k)===1?' near':'')})};e.onpointerenter=at(1);e.onpointerleave=at(0)});
+}
+/* Tour: [page to show, button to point at, title, text] */
+const TOUR=[
+  ['profile','','Welcome to Picklet Modded!','Everything here is free and your coins never run out. Want a quick look around?'],
+  ['profile','[data-page=profile]','Profile','This is you! Click your name to change it, and see your stats here.'],
+  ['store','[data-page=store]','Store','Click an egg to hatch it. Every egg costs 0 coins, so open as many as you like.'],
+  ['collection','[data-page=collection]','Collection','Every icon you hatch goes here. Pick one and press Equip to wear it.'],
+  ['islands','[data-page=islands]','Islands','Go fishing at The Beach, or throw snowballs in Snowball Fight.'],
+  ['fish3d','[data-page=fish3d]','Fishing 3D','Fish, swim and climb in 3D. Play solo, or make a private server and send friends the code.'],
+  ['event','[data-page=event]','Snowfest','The snowball event, and here it never ends.'],
+  ['workshop','[data-page=workshop]','Workshop','Make your own icons, or change the ones you have.'],
+  ['profile','[data-settings]','Settings','Change the theme and font, or bring the retired eggs back to the store. You can take this tour again from here too.']];
+let step=-1;const tourBox=$('#tour');
+function tour(n){
+  const [p,,title,text]=TOUR[n],last=n===TOUR.length-1;step=n;closeModal();if(page!==p)go(p);[$('nav'),main].forEach(e=>e.inert=true);
+  if(!tourBox.firstChild)tourBox.innerHTML='<div class="spot"></div><div class="tip" role="dialog" aria-modal="true" aria-labelledby="tourt" aria-describedby="tourp"></div>';
+  tourBox.lastChild.innerHTML=`<h2 id="tourt">${title}</h2><p id="tourp">${text}</p><div class="dots" aria-hidden="true">${TOUR.map((_,k)=>`<i class="${k===n?'on':''}"></i>`).join('')}</div><div class="acts">${last?'':'<button class="btn gray" data-tourend>Skip</button>'}${n?`<button class="btn gray" data-tour="${n-1}">Back</button>`:''}<button class="btn" ${last?'data-tourend':`data-tour="${n+1}"`}>${last?'Start playing':n?'Next':'Show me'}</button></div>`;
+  tourBox.classList.add('show');tourPlace();tourBox.lastChild.querySelector('.acts :last-child').focus();
+}
+function tourPlace(){
+  if(step<0)return;const [spot,tip]=tourBox.children,q=TOUR[step][1],r=q&&$('nav '+q).getBoundingClientRect(),w=innerWidth,h=innerHeight,W=tip.offsetWidth,H=tip.offsetHeight,fit=(v,m)=>Math.max(12,Math.min(m-12,v));
+  Object.assign(spot.style,r?{left:r.x-4+'px',top:r.y-4+'px',width:r.width+8+'px',height:r.height+8+'px'}:{left:w/2+'px',top:h/2+'px',width:0,height:0});
+  const [x,y]=!r?[(w-W)/2,(h-H)/2]:w>900?[r.right+22,r.y+r.height/2-H/2]:[r.x+r.width/2-W/2,r.y-H-18];tip.style.left=fit(x,w-W)+'px';tip.style.top=fit(y,h-H)+'px';
+}
+function tourEnd(){step=-1;tourBox.classList.remove('show');tourBox.innerHTML='';[$('nav'),main].forEach(e=>e.inert=false);S.toured=true;save();if(page!=='profile')go('profile')}
+addEventListener('resize',tourPlace);
+addEventListener('keydown',e=>{if(step<0)return;if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight'&&step<TOUR.length-1)tour(step+1);else if(e.key==='ArrowLeft'&&step>0)tour(step-1);else if(e.key!=='Enter'&&e.key!==' '&&e.key!=='Tab')return;e.stopPropagation()},true);
 render();
 </script>
 </body>
