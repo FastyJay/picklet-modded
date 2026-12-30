@@ -1231,7 +1231,8 @@ function peakMatch(all, where) {
   };
 }
 /* The four difficulties. climb: time before the lava comes, k: lava speed, bomb: steps between fireballs, burn: how fast things burn, dmg: health a burn takes */
-const LEVELS = [{ name: 'Easy', climb: 25000, k: .8, bomb: 110, burn: .75, dmg: 25 }, { name: 'Medium', climb: 20000, k: 1, bomb: 72, burn: 1, dmg: 34 }, { name: 'Hard', climb: 15000, k: 1.25, bomb: 48, burn: 1.3, dmg: 50 }, { name: 'DEMON', climb: 10000, k: 1.6, bomb: 40, burn: 1.5, dmg: 100 }];
+// gey: a wave of [this many] geysers every [so many] steps, feet: seconds you can stand on one thing before it burns you
+const LEVELS = [{ name: 'Easy', climb: 18000, k: 1.1, bomb: 64, burn: 1.2, dmg: 34, gey: [130, 3], feet: 8 }, { name: 'Medium', climb: 13000, k: 1.35, bomb: 46, burn: 1.5, dmg: 34, gey: [100, 5], feet: 6 }, { name: 'Hard', climb: 9000, k: 1.65, bomb: 34, burn: 1.8, dmg: 50, gey: [80, 7], feet: 4 }, { name: 'DEMON', climb: 6000, k: 2, bomb: 29, burn: 1.8, dmg: 100, gey: [50, 11], feet: 2.5 }];
 const LAVA = { vote: 12000, rest: 9000 }, lavaAt = (ms, k = 1) => { const s = Math.min(ms * k, 90000) / 1000; return s <= 0 ? -60 + 20 * Math.max(-1, s) : -60 + 7 * s + .0494 * s * s; }; // how high the lava is, ms after it starts
 /* Before each round everyone votes for a difficulty. Bots (ids below 0) can not vote. solo: no timer, it waits for your choice */
 function lavaMatch(all, where, solo) {
@@ -2220,7 +2221,7 @@ function pagePeak(){
   <div class="acts" style="justify-content:flex-start"><button class="btn" data-d3="enter">Play with bots</button></div><p style="opacity:.8">New to obbies? Turn on <b>Checkpoints</b> when you play with bots to practice.</p>${onlineBox('OBBY',CHATOK)}<div class="stats">${card5('Towers climbed',o.wins.toLocaleString())}${card5('Best time',o.best?mins(o.best):'None yet')}${card5('Highest climb',o.high+'%')}${card5('Times zapped',o.zaps.toLocaleString())}</div><h2>Controls</h2>${keyList()}</div>`;netList();poll();
 }
 function pageLava(){
-  const o=S.lava;main.innerHTML=`<div class="pattern"></div><div class="page evt"><div class="art-lava"></div><h1>Floor is Lava</h1><p class="sky">Climb, quick! The lava is coming.</p><p>Pick a difficulty first: <b>Easy</b>, <b>Medium</b>, <b>Hard</b> or <b style="color:#ff8a8a">DEMON</b>. Online, everyone votes! Then climb before the lava comes up. Everything it touches catches fire, breaks, and drops whatever was on top of it. Cloth burns fast, wood is slower, metal is slowest, and stone never burns. Watch out for fireballs too! Near the end, <b style="color:#fcd34d">gold ledges</b> slide out at the top, and they never burn. In DEMON, one burn and you are out!</p>
+  const o=S.lava;main.innerHTML=`<div class="pattern"></div><div class="page evt"><div class="art-lava"></div><h1>Floor is Lava</h1><p class="sky">Climb, quick! The lava is coming.</p><p>Pick a difficulty first: <b>Easy</b>, <b>Medium</b>, <b>Hard</b> or <b style="color:#ff8a8a">DEMON</b>. Online, everyone votes! Then climb before the lava comes up. Everything it touches catches fire, breaks, and drops whatever was on top of it. Cloth burns fast, wood is slower, metal is slowest, and stone never burns. Do not stand still: whatever you stand on heats up until it burns <b>you</b>. Dodge the fireballs, and get away from the red <b>!</b> before a geyser shoots up. Near the end, <b style="color:#fcd34d">gold ledges</b> slide out at the top, and they never burn (but geysers still reach them). In DEMON, one burn and you are out!</p>
   <div class="acts" style="justify-content:flex-start"><button class="btn" data-lava="enter">Play with bots</button></div>${onlineBox('LAVA',CHATOK)}<div class="stats">${card5('Rounds won',o.wins.toLocaleString())}${card5('DEMON rounds won',o.by[3].toLocaleString())}${card5('Rounds played',o.rounds.toLocaleString())}${card5('Longest time',(o.best/1000).toFixed(1)+' s')}</div><h2>Controls</h2>${Lava.keys()}</div>`;netList();poll();
 }
 function lost(want,go){again=want;go();show('<h2>Disconnected</h2><p>The connection to the server was lost.</p><div class="acts"><button class="btn gray" data-close>Close</button><button class="btn" data-d3="again">Rejoin</button></div>')}
@@ -2285,18 +2286,20 @@ function plan(seed,theme,lvl){
   }
   for(let y=150,r=0;y<1290;r++){const top=y>=SAFE,n=top?4:3+(rand()<.45?1:0),slot=W/n;for(let i=0;i<n;i++){const w=top?118+rand()*44:128+rand()*92,x=clamp(slot*i+rand()*(slot-w),24,W-24-w);if(!objs.some(o=>!o.fixed&&x<o.x+o.w&&x+w>o.x&&y<o.y+o.h+70&&y+26>o.y))add(top?'safe':'shelf',x,y,w,26,top?'stone':'wood',true)}if(top)break;y+=100+rand()*34}
   for(let y=540;y<SAFE-40;y+=108)for(let i=0;i<4;i++){const w=96+rand()*30;for(let k=0;k<6;k++){const x=clamp(W/4*i+rand()*(W/4-w),24,W-24-w);if(!objs.some(o=>x<o.x+o.w+8&&x+w>o.x-8&&y<o.y+o.h+56&&y+82>o.y)){add('safe',x,y,w,26,'stone',true);break}}} // gold steps, so there is always a way up
-  return{seed,theme,name:T.name,objs,tick:0,lv:-60,rand,bombs:[],lvl,gold:floor(1100/lvl.k)};
+  return{seed,theme,name:T.name,objs,tick:0,lv:-60,rand,bombs:[],gey:[],lvl,gold:floor(1100/lvl.k)};
 }
 function reach(m,from=o=>o.y+o.h<=142){ // can someone climb from the ground to at least two safe ledges?
   const got=new Set(m.objs.filter(o=>!o.gone&&from(o))),todo=[...got];while(todo.length){const a=todo.pop();for(const b of m.objs)if(!b.gone&&!got.has(b)&&hop(gapOf(a,b),b.y+b.h-a.y-a.h)){got.add(b);todo.push(b)}}
   return m.objs.filter(o=>o.kind==='safe'&&o.y>=SAFE&&got.has(o)).length;
 }
-function makeMap(seed,dif=1){const lvl=LEVELS[dif];const theme=seed%3;for(let i=0;i<60;i++){const m=plan(seed+i*7919,theme,lvl);if(i===59)return m;if(reach(m)<2)continue;const t=plan(seed+i*7919,theme,lvl);while(t.tick<t.gold)stepMap(t);if(reach(t,o=>o.kind!=='safe'&&o.y+o.h>t.lv+40)>1)return m}} // the gold must still be in reach after the fires
+function makeMap(seed,dif=1){const lvl=LEVELS[dif];const theme=seed%3;for(let i=0;i<120;i++){const m=plan(seed+i*7919,theme,lvl);if(i===119)return m;if(reach(m)<2)continue;const t=plan(seed+i*7919,theme,lvl);while(t.tick<t.gold)stepMap(t);if(reach(t,o=>o.kind!=='safe'&&o.y+o.h>t.lv+40)>1)return m}} // the gold must still be in reach after the fires
 /* The lava rises, things burn, and whatever they held up falls. Always in the same small steps, so it is the same for everyone */
 function stepMap(m){
   m.tick++;const lv=m.lv=lavaAt(m.tick*STEP,m.lvl.k),dt=STEP/1000,live=m.objs.filter(o=>!o.gone).sort((a,b)=>a.y-b.y||a.id-b.id);
   // Now and then the lava spits a fireball at something, more often at the high places
   if(m.tick%m.lvl.bomb===0&&m.tick<m.gold-40){const a=live.filter(o=>o.mat!=='stone'&&!o.lit&&!o.heat&&o.y+o.h>lv+60);if(a.length){const p=a[floor(m.rand()*a.length)],q=a[floor(m.rand()*a.length)];m.bombs.push({o:p.y+p.h>q.y+q.h?p:q,at:m.tick+28})}}
+  // Waves of geysers: 1.3 seconds of warning, then 0.8 seconds of fire
+  const [every,count]=m.lvl.gey;if(m.tick%every===0)for(let i=0;i<count;i++)m.gey.push({x:(i+.1+m.rand()*.8)*W/count,at:m.tick+26,end:m.tick+42});m.gey=m.gey.filter(q=>m.tick<q.end);
   m.bombs=m.bombs.filter(b=>{if(m.tick<b.at)return true;b.o.lit=true;return false});
   for(const o of live){
     o.py=o.y;if(!o.fixed){
@@ -2337,7 +2340,7 @@ function bots2(){
   if(L.others.size){L.bots=[];return}if(L.bots.length)return;const icons=ALL.filter(i=>!i.mod&&i.img!==MYSTERY);
   L.bots=[...BOTS].sort(()=>random()-.5).slice(0,5).map((n,i)=>who2(n,any(icons),{sid:-1-i,skill:.35+random()*.65,think:0}));L.bots.forEach(b=>L.ref?.add(b.sid));if(L.map&&age()<0)L.bots.forEach(place);
 }
-function place(p){Object.assign(p,{x:140+random()*(W-280),y:0,vx:0,vy:0,on:null,ground:true,hp:100,safe:0,out:false,goal:null,think:random()*.8,ms:0})}
+function place(p){Object.assign(p,{x:140+random()*(W-280),y:0,vx:0,vy:0,on:null,ground:true,hp:100,safe:0,out:false,goal:null,think:random()*.8,ms:0,stand:0,stood:null,hit:false,told:false})}
 /* Choosing the difficulty: a vote online, your own choice when you play alone */
 function vote(m){
   if($('#res2'))closeModal();L.lvl=LEVELS[1];L.map=makeMap(m.seed);L.ph='vote';L.began=Infinity;L.end=clock()+m.left;L.stop=0;L.fx=[];L.watch=null;L.cam=null;L.mine=-1;for(const p of[L.me,...L.bots])place(p);for(const p of L.others.values()){p.out=false;p.ms=0}
@@ -2367,6 +2370,11 @@ function heard(m){
 const tellRef=m=>{if(L.ref)L.ref.hear(L.me.sid,m);else{sendMe();send(m)}};
 
 /* Walking and jumping. i: {x:-1..1, jump:held, tap:just pressed, down} */
+const SPOUT=780,spouts=(p,wide=52,early=0)=>L.map.gey.find(q=>L.map.tick>=q.at-early&&abs(p.x-q.x)<wide&&p.y<L.map.lv+SPOUT);
+function feet2(p,dt){ // what you stand on heats up. The gold ledges stay cool
+  if(age()<=0||L.ph!=='play'){p.stand=0;return false}const o=p.ground?p.on:null;if(o&&o!==p.stood){p.stood=o;p.stand=0;p.told=false}if(o&&o.kind!=='safe')p.stand+=dt;
+  if(p===L.me&&!p.told&&p.stand>L.lvl.feet*.55){p.told=true;noise2('beep')}if(p.stand<=L.lvl.feet)return false;p.stand=0;p.told=false;return true;
+}
 function walk2(p,i,dt){
   const top=p.on&&!p.on.gone?topOf(p.on):p.on?null:0;if(p.ground){if(top===null){p.ground=false;p.on=null}else p.y=top}
   p.vx+=clamp(i.x*340-p.vx,-(p.ground?3200:2000)*dt,(p.ground?3200:2000)*dt);if(i.x)p.face=i.x>0?1:-1;
@@ -2380,16 +2388,17 @@ function walk2(p,i,dt){
       if(best||p.y<=0){p.sq=min(.35,-p.vy/2600);if(p===L.me&&p.vy<-500)noise2('land');p.y=best?t:0;p.on=best;p.vy=0;p.ground=true}}
   }else if(p.on&&(p.x<p.on.x-17||p.x>p.on.x+p.on.w+17)){p.on=null;p.ground=false;p.vy=0}
   p.sq*=Math.exp(-10*dt);p.rot=p.ground?p.rot*Math.exp(-14*dt):p.rot+p.face*dt*1.1;
-  if(!p.out&&L.ph==='play'&&age()>0&&p.y<L.map.lv+2&&!p.safe){
-    p.hp-=L.lvl.dmg;p.vy=790;p.ground=false;p.on=null;p.held=false;p.safe=.45;puff(p,9);if(p===L.me){noise2('burn');if(!calm())L.shake=.35}
+  const hot=feet2(p,dt);if(!p.out&&L.ph==='play'&&age()>0&&!p.safe&&(p.y<L.map.lv+2||hot||p.hit||spouts(p))){
+    p.hp-=L.lvl.dmg;p.vy=790;p.ground=false;p.on=null;p.held=false;p.safe=.9;puff(p,9);if(p===L.me){noise2('burn');if(!calm())L.shake=.35}
     if(p.hp<=0){p.hp=0;if(p===L.me){p.out=true;tellRef({t:'burnt'})}else if(L.ref)L.ref.hear(p.sid,{t:'burnt'});else{p.out=true;puff(p)}}
   }
+  p.hit=false;
 }
 /* Bots look for the best thing they can jump to, and go */
 function think2(p,dt){
   const i={x:0,jump:false,tap:false},lv=L.map.lv;
   if((p.think-=dt)<0&&p.ground){
-    p.think=.12+random()*(1.15-p.skill)*(age()<0?1.5:.8);const here=p.on,y=p.y;let best=null,score=here?y+45-(here.heat>0?here.heat*500+90:0)-(here.fixed?0:20):-30;
+    p.think=.12+random()*(1.15-p.skill)*(age()<0?1.5:.8);const here=p.on,y=p.y;let best=null,score=here?y+45-(here.heat>0?here.heat*500+90:0)-(here.fixed?0:20)-(p.stand>L.lvl.feet*(.75-p.skill*.4)?260:0):-30;
     for(const o of L.map.objs){if(!real(o)||o===here)continue;const t=topOf(o),up=t-y,gap=max(0,max(o.x-p.x,p.x-o.x-o.w));if(up>150||up<-320||t<lv+30)continue;const far=here?0:min(gap,900)*.12,edge=here?gapOf(here,o):0;if(here&&!hop(edge*.92,up))continue;if(!here&&up>142)continue;const v=t+random()*70-(o.heat>0?o.heat*500+80:0)-far-people().filter(q=>q!==p&&q.on===o).length*14-(o.kind==='safe'?-60:0);if(v>score){score=v;best=o}}
     p.goal=best;p.jx=0;p.wild=random()<(1-p.skill)*.09?(random()-.5)*170:0;
   }
@@ -2400,6 +2409,7 @@ function think2(p,dt){
       else{i.x=clamp(d/40,-1,1);i.jump=p.vy>0}
     }
   }else if(p.on){const m=p.on.x+p.on.w/2-p.x;if(abs(m)>p.on.w*.3)i.x=Math.sign(m)*.6}
+  const q=p.ground&&spouts(p,66,8+p.skill*18);if(q&&p.on&&p.skill*1.25>(q.x*7+p.sid*-131)%100/100){const s=p.x<q.x?-1:1,room=s<0?p.x-p.on.x:p.on.x+p.on.w-p.x;i.x=room>8?s:-s;i.down=false;if(room<=8)i.tap=i.jump=true} // most bots step away from a geyser
   walk2(p,i,dt);
 }
 
@@ -2407,9 +2417,10 @@ function think2(p,dt){
 function tick(t){const l=L;if(!l)return;const ms=clamp(t-l.last,0,100);l.last=t;l.raf=requestAnimationFrame(tick);for(let left=ms;left>0&&L===l;left-=17)frame(min(17,left));if(L===l)draw()}
 function frame(ms){
   const l=L,dt=ms/1000,k=l.keys,busy=modal.classList.contains('show'),me=l.me;l.now+=ms;l.ref?.tick(l.now);if(!l.map)return;
-  const a=l.stop||clamp(age(),0,rise()),want=floor(a/STEP);if(want-l.map.tick>200)l.catching=true;while(l.map.tick<want){const before=l.map.objs.filter(o=>!o.gone),shots=l.map.bombs;stepMap(l.map);for(const b of shots)if(!l.map.bombs.includes(b)&&l.map.tick>want-3){for(let i=0;i<14;i++)spark(b.o.x+b.o.w/2,topOf(b.o,1),(random()-.5)*380,80+random()*260,.4+random()*.5,3+random()*5,['#ffd43b','#ff922b'][i%2]);noise2('crack',1.4-abs(b.o.x+b.o.w/2-(l.watch||me).x)/1100)}for(const o of before)if(o.gone){crumble(o);if(l.map.tick>want-3)noise2('crack',1-abs(o.x+o.w/2-(l.watch||me).x)/1100)}}l.mix=l.stop?1:clamp(a/STEP-l.map.tick,0,1);
-  const left=-age();if(l.ph==='play'&&left>0&&left<3200&&Math.ceil(left/1000)!==l.beep){l.beep=Math.ceil(left/1000);noise2('beep');big(l.beep,'The lava is coming!')}if(l.ph==='play'&&l.beep&&left<=0&&l.beep>0){l.beep=-1;noise2('roar');big('The floor is lava!','Everything it touches burns');if(!calm())l.shake=.6}
+  const a=l.stop||clamp(age(),0,rise()),want=floor(a/STEP);if(want-l.map.tick>200)l.catching=true;while(l.map.tick<want){const before=l.map.objs.filter(o=>!o.gone),shots=l.map.bombs;stepMap(l.map);for(const b of shots)if(!l.map.bombs.includes(b)&&l.map.tick>want-3){for(const p of[me,...l.bots])if(abs(p.x-b.o.x-b.o.w/2)<62&&abs(p.y-topOf(b.o,1))<62)p.hit=true;for(let i=0;i<14;i++)spark(b.o.x+b.o.w/2,topOf(b.o,1),(random()-.5)*380,80+random()*260,.4+random()*.5,3+random()*5,['#ffd43b','#ff922b'][i%2]);noise2('crack',1.4-abs(b.o.x+b.o.w/2-(l.watch||me).x)/1100)}for(const o of before)if(o.gone){crumble(o);if(l.map.tick>want-3)noise2('crack',1-abs(o.x+o.w/2-(l.watch||me).x)/1100)}}l.mix=l.stop?1:clamp(a/STEP-l.map.tick,0,1);
+  const left=-age();if(l.ph==='play'&&left>0&&left<3200&&Math.ceil(left/1000)!==l.beep){l.beep=Math.ceil(left/1000);noise2('beep');big(l.beep,'The lava is coming!')}if(l.ph==='play'&&l.beep&&left<=0&&l.beep>0){l.beep=-1;noise2('roar');big('The floor is lava!','Keep moving, and dodge the geysers');if(!calm())l.shake=.6}
   if(!l.gold&&l.map.tick>=l.map.gold&&l.ph==='play'){l.gold=true;if(l.map.tick<l.map.gold+60){noise2('win');big('Gold ledges!','They never burn. Get to the top!')}}
+  const up=l.map.gey.find(q=>q.at<=l.map.tick&&!q.heard);if(up&&l.ph==='play'){const near=min(...l.map.gey.filter(q=>q.at===up.at).map(q=>(q.heard=true,abs(q.x-(l.watch||me).x))));noise2('burn',1.1-near/900)}
   if(!me.out)walk2(me,busy?{x:0}:{x:(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0),jump:!!(k.w||k.arrowup||k[' ']),tap:!!l.tap,down:!!(k.s||k.arrowdown)},dt);l.tap=false;
   for(const b of l.bots)if(!b.out)think2(b,dt);for(const p of l.others.values())follow(p,ms);
   if(me.out){if(!l.watch||l.watch.out)l.watch=people().filter(p=>!p.out).sort((p,q)=>q.y-p.y)[0]||null}else l.watch=null;
@@ -2437,6 +2448,12 @@ function draw(){
   for(const o of m.objs){if(o.gone||o.x>x1||o.x+o.w<x0)continue;const p=picture(o,m.theme),y=Y(topOf(o)),j=o.heat>.72&&!l.stop?(random()-.5)*4:0;if(!real(o))g.globalAlpha=.2;g.drawImage(p.a,o.x-p.pad+j,y-p.pad,o.w+p.pad*2,o.h+p.pad*2);if(o.heat>0&&o.mat!=='stone'){g.globalAlpha=min(1,o.heat*1.15);g.drawImage(p.b,o.x-p.pad+j,y-p.pad,o.w+p.pad*2,o.h+p.pad*2);g.globalAlpha=1}g.globalAlpha=1}
   for(const b of m.bombs){const f=clamp(1-(b.at-m.tick-l.mix)/28,0,1),x1=b.o.x+b.o.w/2,x0=x1+(b.o.id%2?260:-260);for(let i=5;i>=0;i--){const q=max(0,f-i*.035),x=lerp(x0,x1,q),y=lerp(m.lv,topOf(b.o),q)+q*(1-q)*620;g.globalAlpha=1-i*.16;g.fillStyle=['#fff0a3','#ffd43b','#ffb52e','#ff8f2a','#ff5a1f','#b3260c'][i];g.beginPath();g.arc(x,Y(y),17-i*2,0,7);g.fill()}g.globalAlpha=1}
   for(const o of m.objs)if(!o.gone&&o.heat>0&&o.mat!=='stone'&&o.x<x1&&o.x+o.w>x0){const t=topOf(o),n=Math.ceil(o.w/30);for(let i=0;i<n;i++){const x=o.x+(i+.5)*o.w/n,z=(.45+.75*min(1,o.heat*1.6))*(1+.25*sin(T*11+i*2.1+o.id)),base=max(m.lv,o.y);flame(g,x,Y(min(t,base+6)),13*z,34*z);if(o.heat>.35)flame(g,x+7,Y(t),11*z,30*z)}}
+  // Geysers: a shaking red warning first, then the fire
+  if(!l.stop)for(const q of m.gey){if(q.x<x0-60||q.x>x1+60)continue;const wait=q.at-m.tick-l.mix,y=Y(m.lv);
+    if(wait>0){const f=1-wait/26;g.fillStyle=`rgba(255,40,20,${.1+.16*f+(floor(T*12)%2?.07:0)})`;g.fillRect(q.x-35,y-SPOUT,70,SPOUT);g.fillStyle='#ffd43b';for(let i=0;i<4;i++){g.beginPath();g.arc(q.x+sin(T*17+i*2)*24,y-6-f*20-((T*3+i*.25)%1)*50*f,5+f*5,0,7);g.fill()}g.font='800 34px Rubik';g.textAlign='center';g.textBaseline='middle';g.strokeStyle='#7a1206';g.lineWidth=7;const at=clamp(-l.cam.y,y-SPOUT+30,y-40);g.strokeText('!',q.x,at);g.fillText('!',q.x,at)}
+    else{const grow=min(1,-wait/3)*min(1,(q.end-m.tick-l.mix)/4),h=SPOUT*grow;for(const [c,w] of[['#e8380d',35],['#ff8f2a',25],['#ffe27a',12]]){g.fillStyle=c;g.beginPath();g.moveTo(q.x-w*1.25,y+30);for(let i=0;i<=12;i++)g.lineTo(q.x-w+sin(T*24+i*1.7)*4,y-h*i/12);g.arc(q.x,y-h,w,PI,2*PI);for(let i=12;i>=0;i--)g.lineTo(q.x+w+sin(T*21+i*1.9)*4,y-h*i/12);g.lineTo(q.x+w*1.25,y+30);g.fill()}}}
+  // Hot feet: the thing you stand on glows, and tells you to move
+  for(const p of[l.me,...l.bots]){const f=p.stand/l.lvl.feet;if(p.out||!p.ground||!p.on||!(f>.35))continue;const o=p.on,y=Y(topOf(o));g.globalAlpha=min(1,(f-.35)*1.7);g.fillStyle='#ff4d1a';g.fillRect(o.x+3,y-2,o.w-6,9);g.globalAlpha=1;if(p===l.me&&f>.55){g.font='800 26px Rubik';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.strokeStyle='#7a1206';g.lineWidth=7;g.fillStyle='#ffd43b';const z=y-106+sin(T*20)*3;g.strokeText('MOVE!',p.x,z);g.fillText('MOVE!',p.x,z)}}
   // Players: the ones in front of you last
   const now=people().filter(p=>!p.out&&p.x>x0&&p.x<x1);for(const p of now)if(p!==l.me)body2(g,p,T);if(!l.me.out)body2(g,l.me,T);
   // Lava
