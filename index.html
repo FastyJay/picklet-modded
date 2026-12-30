@@ -2780,7 +2780,7 @@ function homePage(){
   <footer>A fan-made remake, not the official Picklet.</footer></div>`;
   const l=[...main.querySelectorAll('.ltr')];l.forEach((e,k)=>{const at=c=>()=>{l.forEach((o,j)=>{o.className='ltr'+(c&&j===k?' up':c&&Math.abs(j-k)===1?' near':'')})};e.onpointerenter=at(1);e.onpointerleave=at(0)});
 }
-/* Tour: [page to show, button to point at, title, text] */
+/* Tour: [page to show, button to point at, title, tex] */
 const TOUR=[
   ['profile','','Welcome to Picklet Modded!','Everything here is free and your coins never run out. Want a quick look around?'],
   ['profile','[data-page=profile]','Profile','This is you! Click your name to change it, and see your stats here.'],
