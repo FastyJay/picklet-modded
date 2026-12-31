@@ -3071,11 +3071,11 @@ addEventListener('resize',tourPlace);
    An account belongs to a Discord ID number, never to a name, so any number of people can have the same name. */
 const DISCORD_ID='1588313885901979740'; // the public number of the Discord app. Not a secret
 const HERE=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),SERVER=HERE?'http://localhost:8766':'https://fishing3d.fastyjayden.workers.dev';
-/* How many of each icon exist. The server adds up the icons of everyone who has an account */
+/* How many of each icon exist. The server adds up the icons of every player */
 const Exist=(()=>{
   let all=null,at=0,busy=false;
   const short=n=>{for(const [v,l] of[[1e12,'T'],[1e9,'B'],[1e6,'M']])if(n>=v)return Math.floor(n/v*10+1e-9)/10+l;return n.toLocaleString('en-US')}; // rounded down, so 1M really means a million
-  const count=i=>Math.max(all[i.id]||0,S.own[i.id]||0),text=i=>all?short(count(i))+' exist':'';
+  const count=i=>Math.max(all[i.id]||0,S.own[i.id]||0),text=i=>all?short(count(i))+(count(i)===1?' exists':' exist'):'';
   async function load(){
     if(busy||Date.now()-at<30000)return;busy=true;at=Date.now();
     try{const r=await fetch(SERVER+'/counts');if(r.ok)all=(await r.json()).counts}catch(e){}busy=false;
@@ -3083,7 +3083,7 @@ const Exist=(()=>{
   }
   const button=i=>{if(i.mod&&i.id.startsWith('custom/')||i.id==='default')return'';load();return`<button class="exist" data-exist="${i.id}" title="See the exact number">${text(i)}</button>`};
   function open(id){const i=find(id),n=S.own[id]||0;if(!i||!all)return;
-    show(`<button class="x" data-close aria-label="Close">&times;</button><h2>${i.name}</h2><div class="prize">${pic(i)}</div><div class="exact" id="exact" data-exist="${id}">${count(i).toLocaleString('en-US')}</div><p style="margin:0">${count(i)===1?'exists':'exist'} in Picklet Modded</p><p>You own <strong>${n.toLocaleString('en-US')}</strong></p><p style="font-size:14px;opacity:.85;line-height:1.4">Counts the icons of everyone with an account.${Acc.me()||ALT?'':' Log in on your Profile to have yours counted too.'}</p>`);load()}
+    show(`<button class="x" data-close aria-label="Close">&times;</button><h2>${i.name}</h2><div class="prize">${pic(i)}</div><div class="exact" id="exact" data-exist="${id}">${count(i).toLocaleString('en-US')}</div><p style="margin:0">${count(i)===1?'exists':'exist'} in Picklet Modded</p><p>You own <strong>${n.toLocaleString('en-US')}</strong></p><p style="font-size:14px;opacity:.85;line-height:1.4">Counts the icons of every player. New ones can take a few minutes to show up.</p>`);load()}
   return{button,open,short,load,all:()=>all};
 })();
 const Acc=(()=>{
@@ -3116,7 +3116,19 @@ const Acc=(()=>{
   const redo=()=>{if(['profile','home'].includes(page)&&document.activeElement?.id!=='name')render()};
   const plan=ms=>{clearTimeout(timer);timer=setTimeout(()=>{timer=0;push()},ms??Math.max(4000,last+60000-Date.now()))};
   function ended(){me=null;clearTimeout(timer);timer=0;drop(MINE);redo()}
-  onSave=()=>{if(!me)return;edits++;me.dirty=true;put(MINE,me);if(!timer&&!sending)plan();if(note!==OFF)say('')};
+  /* Exist counts for a player without an account: this browser has a random number, and nothing else about the player is sent.
+     Once it has been logged in, the account is counted instead, so nobody counts twice */
+  const COUNT=KEY+'-count';let ct=0,cl=0;
+  const mark=own=>{let h=0,n=0;for(const k in own)if(own[k]>0){n++;for(const c of k+own[k])h=h*31+c.charCodeAt(0)|0}return n?n+'.'+h:''};
+  async function tell(){
+    clearTimeout(ct);ct=0;if(ALT||gone||location.protocol==='file:')return;
+    let g=get(COUNT)||{};if(me&&!g.off){g.off=true;put(COUNT,g)}
+    const own=g.off?{}:S.own,m=mark(own);if((g.sent||'')===m)return;
+    if(!g.id)g.id=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');g.sent='?';if(!put(COUNT,g))return; // written down first, in case the page closes before the answer
+    cl=Date.now();try{const r=await ask('count',{id:g.id,own});if(r.code===200)put(COUNT,{...(get(COUNT)||g),sent:m})}catch(e){}
+  }
+  const tellSoon=()=>{if(!ct)ct=setTimeout(tell,Math.max(5000,cl+120000-Date.now()))};
+  onSave=()=>{if(!me)return tellSoon();edits++;me.dirty=true;put(MINE,me);if(!timer&&!sending)plan();if(note!==OFF)say('')};
   const OFF='No connection right now. Your progress is safe on this device and will upload later.';
   function push(){return sending||(sending=send().finally(()=>{sending=null;if(me?.dirty&&!timer&&!gone)plan()}))}
   async function send(){
@@ -3156,8 +3168,9 @@ const Acc=(()=>{
     if(r.code!==200||!r.token)return oops("Couldn't log in",r.why||'Something went wrong. Please try again.');
     const old=FRESH?'':JSON.stringify(S),mine={token:r.token,name:r.name,rev:r.rev,dirty:false},o=r.data&&parse(r.data);
     if(!put(GUEST,old)){ask('logout',{token:r.token}).catch(()=>{});drop(GUEST);return oops("Couldn't log in",FULL)}
+    put(COUNT,{...(get(COUNT)||{}),off:true});
     if(o){if(!swap(r.data,{...mine,hello:true,counted:1})){ask('logout',{token:r.token}).catch(()=>{});drop(GUEST);oops("Couldn't log in",FULL)}return}
-    me=mine;if(S.name==='Player')S.name=[...r.name].slice(0,24).join('');FRESH=false;S.joined=S.joined||Date.now();save();push();go('profile');
+    me=mine;if(S.name==='Player')S.name=[...r.name].slice(0,24).join('');FRESH=false;S.joined=S.joined||Date.now();save();push();tell();go('profile');
     show(`<h2>Account made!</h2><p style="line-height:1.45">Hi ${esc(r.name)}! Your progress now saves to your account. On another device, press Log in and use the same Discord account.</p><div class="acts"><button class="btn" data-close>Nice!</button></div>`);
   }
   async function check(){ // did another device play since this one was last open?
@@ -3178,21 +3191,21 @@ const Acc=(()=>{
     if(a==='bye'){show('<h2>Saving...</h2>');for(let i=0;i<3&&me?.dirty;i++)await push();if(!me)return closeModal();if(me.dirty)return show('<h2>Not saved yet</h2><p style="line-height:1.45">Your newest progress could not be uploaded. If you log out now, you lose it.</p><div class="acts"><button class="btn gray" data-close>Stay logged in</button><button class="btn red" data-acc="force">Log out anyway</button></div>');a='force'}
     if(a==='force'){const token=me.token;gone=true;await Promise.race([ask('logout',{token}).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);leave()}
     if(a==='del')show('<h2>Delete your account?</h2><p style="line-height:1.45">This deletes your save from the server for good, and logs out all your devices. The progress on this device stays here.</p><div class="acts"><button class="btn gray" data-close>Cancel</button><button class="btn red" data-acc="really">Delete account</button></div>');
-    if(a==='really'){let r={};try{r=await ask('forget',{token:me.token})}catch(e){}if(r.code!==200&&r.code!==401)return show('<h2>Not deleted</h2><p>The server did not answer. Please try again later.</p><div class="acts"><button class="btn" data-close>OK</button></div>');ended();drop(GUEST);show('<h2>Account deleted</h2><p>You can keep playing without one.</p><div class="acts"><button class="btn" data-close>OK</button></div>')}
+    if(a==='really'){let r={};try{r=await ask('forget',{token:me.token})}catch(e){}if(r.code!==200&&r.code!==401)return show('<h2>Not deleted</h2><p>The server did not answer. Please try again later.</p><div class="acts"><button class="btn" data-close>OK</button></div>');ended();drop(GUEST);put(COUNT,{...(get(COUNT)||{}),off:false});tellSoon();show('<h2>Account deleted</h2><p>You can keep playing without one.</p><div class="acts"><button class="btn" data-close>OK</button></div>')}
   }
   const card=()=>ALT?'':me?`<section class="block acct"><div><strong>Logged in with Discord</strong><p>${esc(String(me.name))}</p><p id="acctmsg" role="status">${status()}</p></div><div class="acts"><button class="btn gray" data-acc="out">Log out</button><button class="btn red" data-acc="del">Delete account</button></div></section>`
     :'<section class="block acct"><div><strong>Play on any device</strong><p>Log in with Discord to save your progress. We only see your Discord name and ID number. You can always play without an account.</p></div><div class="acts"><button class="btn disc" data-acc="login">Log in or sign up</button></div></section>';
   function start(){
-    if(ALT)return;const q=new URLSearchParams(location.search);if(q.has('state')&&(q.has('code')||q.has('error'))){back(q);if(!me)return}
+    if(ALT)return;setTimeout(tell,2500);const q=new URLSearchParams(location.search);if(q.has('state')&&(q.has('code')||q.has('error'))){back(q);if(!me)return}
     if(!me)return;
     if(me.hello){busy=true;delete me.hello;put(MINE,me);const g=get(GUEST),more=obj(g)&&adds(g);
       show(`<h2>Welcome back, ${esc(String(me.name))}!</h2><p style="line-height:1.45">${more?'Your account is loaded. This device also has progress of its own. Do you want to add it to your account?':'Your progress is loaded.'}</p><div class="acts">${more?'<button class="btn gray" data-close>No thanks</button><button class="btn" data-acc="add">Add it</button>':'<button class="btn" data-close>Play</button>'}</div>`)}
     check();
   }
   const flush=()=>{const was=sending;push().then(()=>{if(was&&me?.dirty)push()})}; // if a save is already on its way, send the newest one right after it
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&me?.dirty)flush()});addEventListener('online',()=>{if(me?.dirty)push()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&me?.dirty)flush();if(document.hidden&&ct&&Date.now()-cl>10000)tell()});addEventListener('online',()=>{if(me?.dirty)push()});
   addEventListener('storage',e=>{if(!ALT&&e.key===MINE&&(get(MINE)?.token||'')!==(me?.token||'')){gone=true;location.reload()}}); // logged in or out in another tab
-  return{me:()=>me,busy:()=>busy,card,act,start,fold};
+  return{me:()=>me,busy:()=>busy,card,act,start,fold,tell};
 })();
 addEventListener('keydown',e=>{if(step<0)return;if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight'&&step<TOUR.length-1)tour(step+1);else if(e.key==='ArrowLeft'&&step>0)tour(step-1);else if(e.key!=='Enter'&&e.key!==' '&&e.key!=='Tab')return;e.stopPropagation()},true);
 render();Acc.start();
