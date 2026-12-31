@@ -280,6 +280,9 @@ body.home nav{display:none}
 #cross.aim{width:20px;height:20px;margin:-10px;background:radial-gradient(#fff 2.5px,#0008 3px 4px,#0000 4.5px);border:3px solid #fff;box-shadow:0 0 0 2px #0007,inset 0 0 0 1px #0005}
 #view3~.hp{pointer-events:none}#view3~.match{left:auto;right:16px;top:74px;translate:none;min-width:120px}#view3~#respawn{background:#0b2a4a8c;pointer-events:none}
 .tag3 b.hurt::after{content:'';display:block;width:74px;height:8px;margin:3px auto 0;border-radius:9px;background:linear-gradient(90deg,#34d399 var(--hp),#0009 0)}
+.join p{line-height:1.45}.join a.btn{display:inline-flex;align-items:center;color:#fff;text-decoration:none;background:#5865f2}
+.join label{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:18px;font-weight:700;cursor:pointer}.join label.off{opacity:.5;cursor:not-allowed}.join input{width:20px;height:20px;margin:0;accent-color:#5865f2;cursor:inherit}
+.join small{display:block;margin-top:8px;line-height:1.4}.join small:empty{display:none}
 /* touch controls */
 #pad,.only-touch{display:none!important}
 .touch{touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.touch .only-touch{display:inline-flex!important}.touch #pad{display:block!important}.touch #pad.off,.touch.quick #pad{display:none!important}
@@ -2844,6 +2847,28 @@ function tourEnd(){step=-1;tourBox.classList.remove('show');tourBox.innerHTML=''
 addEventListener('resize',tourPlace);
 addEventListener('keydown',e=>{if(step<0)return;if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight'&&step<TOUR.length-1)tour(step+1);else if(e.key==='ArrowLeft'&&step>0)tour(step-1);else if(e.key!=='Enter'&&e.key!==' '&&e.key!=='Tab')return;e.stopPropagation()},true);
 render();
+(()=>{
+  const key=KEY+'-discord',read=()=>{try{return localStorage.getItem(key)}catch(e){return null}};
+  if(read()==='hide')return;
+  let clicked=false,left=0;
+  show(`<h2 id="joint">Join our Discord!</h2><p>Please join the Picklet Modded Discord server to chat and find people to play with!</p>
+  <div class="acts"><a class="btn" id="joinlink" href="https://discord.gg/ANqjVm9Pfp" target="_blank" rel="noopener noreferrer">Join Discord</a><button class="btn gray" data-close>No</button></div>
+  <label class="off"><input type="checkbox" id="joinhide" disabled aria-describedby="joinmsg">Don't show this again</label><small id="joinmsg" role="status"></small>`);
+  modal.firstChild.classList.add('join');
+  const link=$('#joinlink'),tick=$('#joinhide'),msg=$('#joinmsg');
+  const away=()=>{if(clicked&&!left)left=Date.now()};
+  const back=()=>{
+    if(!left||document.hidden||!tick.disabled)return;
+    const ok=Date.now()-left>=3000;left=0;clicked=false;
+    if(ok){tick.disabled=false;tick.parentNode.classList.remove('off');msg.textContent='Thanks! You can tick the box now.'}
+    else msg.textContent='That was too quick! Click Join Discord again and stay for 3 seconds.';
+  };
+  link.onclick=()=>{clicked=true;left=0};
+  tick.onchange=()=>{try{tick.checked?localStorage.setItem(key,'hide'):localStorage.removeItem(key)}catch(e){}};
+  document.addEventListener('visibilitychange',()=>document.hidden?away():back());
+  addEventListener('blur',away);addEventListener('focus',back);
+  link.focus({preventScroll:true});
+})();
 </script>
 </body>
 </html>
