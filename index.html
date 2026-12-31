@@ -505,7 +505,7 @@ function openMany(k,n){
 }
 function settings(){
   const group=(key,vals,labels)=>`<div class="opts">${vals.map((v,i)=>`<button class="opt ${S[key]===v?'on':''}" data-set="${key},${v}" ${key==='font'?`style="font-family:${v}"`:''}>${labels[i]}</button>`).join('')}</div>`;
-  show(`<button class="x" data-close aria-label="Close">&times;</button><h2>Display</h2><h3>Theme</h3>${group('theme',THEMES,['Picklet','Green','Dark'])}<h3>Font</h3>${group('font',FONTS,FONTS)}<h3>Motion</h3>${group('motion',['system','full','less'],['Match my system','Always animate','Reduce motion'])}<h3>Eggs at once</h3><p style="margin:4px 0">How many hatch together when you open one</p>${group('multi',MULTI,MULTI.map(eggs))}<h3>Auto Open speed</h3><p style="margin:4px 0">How fast Auto Open goes when it is on</p>${group('speed',SPEEDS,SPEEDS.map(v=>v+'x'))}<h3>Retired eggs</h3><p style="margin:4px 0">Put old event eggs back on the store shelves</p>${group('retired',['off','on'],['Hide','Show in store'])}<h3>Bots</h3><p style="margin:4px 0">Bots play with you in solo, and when you are the only one in a public or private server</p>${group('bots',['on','off'],['Play with bots','No bots'])}<h3>Tour</h3><div class="opts"><button class="opt" data-tour="0">Take the tour</button></div>`,true);
+  show(`<button class="x" data-close aria-label="Close">&times;</button><h2>Display</h2><h3>Theme</h3>${group('theme',THEMES,['Picklet','Green','Dark'])}<h3>Font</h3>${group('font',FONTS,FONTS)}<h3>Motion</h3>${group('motion',['system','full','less'],['Match my system','Always animate','Reduce motion'])}<h3>Eggs at once</h3><p style="margin:4px 0">How many hatch together when you open one</p>${group('multi',MULTI,MULTI.map(eggs))}<h3>Auto Open speed</h3><p style="margin:4px 0">How fast Auto Open goes when it is on</p>${group('speed',SPEEDS,SPEEDS.map(v=>v+'x'))}<h3>Retired eggs</h3><p style="margin:4px 0">Put old event eggs back on the store shelves</p>${group('retired',['off','on'],['Hide','Show in store'])}<h3>Bots</h3><p style="margin:4px 0">Bots play with you in solo, and when you are the only one in a public or private server. Classic Snowfest servers never have bots</p>${group('bots',['on','off'],['Play with bots','No bots'])}<h3>Tour</h3><div class="opts"><button class="opt" data-tour="0">Take the tour</button></div>`,true);
 }
 const TITLES={profile:'Profile',collection:'Collection',store:'Store',islands:'Islands',fish3d:'Fishing 3D',event:'Snowfest',snow3d:'Snowfest 3D',obby:'Pickle Peak',lava:'Floor is Lava',workshop:'Workshop'};
 function apply(){
@@ -965,12 +965,14 @@ function enterSnow(){
   G={now:0,last:performance.now(),keys:{},mouse:null,mid:null,shots:0,others:new Map()};G.W=G.H=0;G.me=fighter(S.name||'Player',find(S.avatar)||DEF,1);snowLobby();G.raf=requestAnimationFrame(tickSnow);
 }
 const freshSnow=p=>Object.assign(p,{hp:100,out:0,stam:100,tired:false,kos:0,deaths:0,gifts:0,score:0,coins:0,foe:null,goal:null,fly:0});
-/* The lobby before a round when nobody else is here. With bots off, the round starts with just you */
+/* The lobby before a round when nobody else is here. On a server there are no bots, and it waits for a second real player.
+   In solo you play with bots. With bots off, the round starts with just you */
 function snowLobby(){
-  snowMap(true);Object.assign(G,{phase:'waiting',clock:0,nextGift:0,join:G.now+700,live:false,need:S.bots==='off'?1:SB.min});
+  const online=!!Fest.net(),bots=!online&&S.bots!=='off';
+  snowMap(true);Object.assign(G,{phase:'waiting',clock:0,nextGift:0,join:G.now+700,live:false,need:online?FEST.min:bots?SB.min:1});
   freshSnow(G.me);G.me.x=G.W/2;G.me.y=G.H/2;G.players=[G.me];
   const icons=ALL.filter(i=>!i.mod&&i.img!==MYSTERY).sort(()=>Math.random()-.5),n=5+Math.floor(Math.random()*3); // 5 to 7 bots, so always 6 or more in the lobby
-  G.queue=S.bots==='off'?[]:[...BOTS].sort(()=>Math.random()-.5).slice(0,n).map((name,k)=>[name,icons[k],.55+Math.random()*.45]);
+  G.queue=!bots?[]:[...BOTS].sort(()=>Math.random()-.5).slice(0,n).map((name,k)=>[name,icons[k],.55+Math.random()*.45]);
   G.players.concat(G.queue.map(q=>({icon:q[1]}))).forEach(p=>{const m=p.icon.mod;sprite('@'+p.icon.img,p.icon.img,64,64);if(m&&m.paint)sprite('@'+m.paint,m.paint,64,64)});
   G.cx=G.me.x;G.cy=G.me.y;
 }
@@ -993,7 +995,7 @@ function snowStats(){
 }
 function eventPage(){
   main.innerHTML=`<div class="pattern"></div><div class="page evt"><img src="${CDN}islandpreviews/snowball.webp" alt="Snowball Fight"><h1>Snowfest</h1><p class="sky">Never ends in Picklet Modded!</p><p>Collect gifts, knock out the other players, and come out on top.</p><div class="acts" style="justify-content:flex-start"><button class="btn" data-snow="enter">${soloBtn()}</button><button class="btn" data-page="snow3d">Play in 3D</button><button class="btn gray" data-snow="stats">My Stats</button></div>${F3.onlineBox('FEST',F3.CHATOK)}
-  <h2>How to Play</h2><p>${COARSE?'Drag on the left side to walk, and push all the way to sprint. Tap anywhere else to throw there. Stand next to a gift and tap the button to pick it up.':'Move with <b>WASD</b> or the arrow keys and hold <b>Shift</b> to sprint. Aim with the mouse and click to throw. Press <b>Enter</b> near a gift to pick it up. Hold <b>Tab</b> to see the scores.'}</p><p>${S.bots==='off'?'':'Bots play with you until someone joins. '}Each round lasts 3 minutes, and the most knockouts wins a Snow Crown.</p>
+  <h2>How to Play</h2><p>${COARSE?'Drag on the left side to walk, and push all the way to sprint. Tap anywhere else to throw there. Stand next to a gift and tap the button to pick it up.':'Move with <b>WASD</b> or the arrow keys and hold <b>Shift</b> to sprint. Aim with the mouse and click to throw. Press <b>Enter</b> near a gift to pick it up. Hold <b>Tab</b> to see the scores.'}</p><p>${S.bots==='off'?'':'In solo you play against bots. '}Public and private servers have no bots, so a round starts when at least ${FEST.min} players are there. Each round lasts 3 minutes, and the most knockouts wins a Snow Crown.</p>
   <h2>What To Collect</h2>${GIFTS.map(g=>`<div class="row"><img src="${g.img}" alt=""><span>${g.name}<small style="color:${g.c}">${g.rarity} &middot; ${g.w}% chance</small></span><span style="text-align:right">+${g.score} snow score${g.coins?`<small style="color:${g.c}">+${g.coins.toLocaleString()} coins</small>`:''}</span></div>`).join('')}</div>`;F3.list();
 }
 function snowAct(a){
@@ -2842,7 +2844,7 @@ for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{const k=L?.fi
 beach.addEventListener('click',e=>{if(L&&e.target.closest('button'))document.activeElement?.blur()});
 return{act,join,leave,keys:keys2,game:()=>L,net:()=>net,makeMap,stepMap,reach,frame,say,SAFE};
 })();
-/* Classic Snowfest online: the same server and round rules as Snowfest 3D. Alone, you play the solo game until someone joins.
+/* Classic Snowfest online: the same server and round rules as Snowfest 3D. Alone, you wait in the lobby until someone joins.
    Places are sent as pixels / 10. Everyone else is shown a moment in the past so they move smoothly */
 const Fest=(()=>{
 let net=null;
@@ -2855,7 +2857,7 @@ function join(want){
 }
 function quit(){const n=net;net=null;if(n){clearInterval(n.beat);n.ws.close()}}
 function arrive(m){const i=find(m.icon),p=fighter(m.name,i&&!i.id.startsWith('ws')&&i.img?i:DEF,1);p.sid=m.id;p.snaps=m.s?[{t:0,d:m.s}]:[];sprite('@'+p.icon.img,p.icon.img,64,64);G.others.set(m.id,p);if(m.s){p.x=m.s[0]*10;p.y=m.s[2]*10;p.aim=m.s[3]}return p}
-/* Someone else is here: the bots leave and the server becomes the referee */
+/* Someone else is here: the server becomes the referee */
 function live(){
   if(G.live){G.players=[G.me,...G.others.values()];return}
   G.phase='';if($('#resf'))closeModal();G.live=true;G.players=[G.me,...G.others.values()];G.queue=[];phase({ph:'start',left:10000});
