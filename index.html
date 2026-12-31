@@ -180,6 +180,7 @@ button.pill:hover{background:#0000009e}
 /* collection: sizes and timings from Picklet */
 .pick{gap:0;overflow:hidden;isolation:isolate}
 .pick h2{font-size:39px;line-height:1.25}
+.exist{margin-top:11px;padding:5px 16px 7px;border-radius:99px;background:#00000040;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;transition:background var(--fast)}.exist:hover{background:#00000066}.exist:empty{display:none}.exact{font:800 38px/1.2 Rubik;margin:10px 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .pick .own{margin:4px 0 9px;font-size:15px;font-weight:700}
 .pick .own.no{opacity:.7}.pick .own svg{width:13px;height:13px;fill:currentColor;vertical-align:-1px;margin-right:6px}
 .pick .chip{font-size:18px;border-width:3px;padding:3.600px 15px;box-shadow:0 4px 0 #0000004d}.pick .chip.pct{padding-inline:12px}
@@ -530,7 +531,7 @@ function picked(){
   if(!i)return`<h2 class="fly">Select an icon...</h2><div class="art"><div class="ground"></div><div class="zoom"><img src="https://hatchlix.com/favicon.svg" alt=""></div></div>`;
   const n=S.own[sel]||0;
   const big=BIG.includes(i.rarity),c=chips(i).replace('class="chip"','class="chip fly" style="--n:2"').replace('class="chip pct"','class="chip pct fly" style="--n:3"');
-  return`<h2 class="fly">${i.name}</h2><p class="own fly ${n?'':'no'}" style="--n:1">${n?n.toLocaleString()+' owned':PADLOCK+'Not unlocked yet'}</p><div style="--rarity:${COLORS[i.rarity]}">${c}</div><div class="art" style="--rarity:${COLORS[i.rarity]};--tint:${TINT[i.rarity]||'#000'}">${big?'<div class="glow"></div><div class="rays"></div>':''}<div class="ground"></div><div class="zoom">${pic(i)}</div></div><div class="acts fly" style="--n:4">${i.secret?n?'':'<p style="margin:0;text-align:center">A secret icon! Find all 20 hidden eggs in Fishing 3D, then follow the clues.</p>':`<button class="btn gray" data-get="${sel}">Get one free</button>`}${n?`<button class="btn" data-avatar="${sel}" ${S.avatar===sel?'disabled':''}>${S.avatar===sel?'Equipped':'Equip'}</button>`:''}</div>`;
+  return`<h2 class="fly">${i.name}</h2><p class="own fly ${n?'':'no'}" style="--n:1">${n?n.toLocaleString()+' owned':PADLOCK+'Not unlocked yet'}</p><div style="--rarity:${COLORS[i.rarity]}">${c}${Exist.button(i)}</div><div class="art" style="--rarity:${COLORS[i.rarity]};--tint:${TINT[i.rarity]||'#000'}">${big?'<div class="glow"></div><div class="rays"></div>':''}<div class="ground"></div><div class="zoom">${pic(i)}</div></div><div class="acts fly" style="--n:4">${i.secret?n?'':'<p style="margin:0;text-align:center">A secret icon! Find all 20 hidden eggs in Fishing 3D, then follow the clues.</p>':`<button class="btn gray" data-get="${sel}">Get one free</button>`}${n?`<button class="btn" data-avatar="${sel}" ${S.avatar===sel?'disabled':''}>${S.avatar===sel?'Equipped':'Equip'}</button>`:''}</div>`;
 }
 function tog(key,on,label){return`<button class="pill ${on?'on':''}" role="switch" aria-checked="${on}" data-tog="${key}"><span class="track"><span class="knob"></span></span>${label}</button>`}
 const choose=(key,label,vals,name)=>`<label class="pill sel">${label}<select data-pick="${key}">${vals.map(v=>`<option value="${v}" ${S[key]===v?'selected':''}>${name(v)}</option>`).join('')}</select></label>`;
@@ -580,6 +581,7 @@ document.addEventListener('click',e=>{
   else if(d.snow)snowAct(d.snow);
   else if(d.d3)F3.act(d.d3);
   else if(d.acc)Acc.act(d.acc);
+  else if(d.exist)Exist.open(d.exist);
   else if(d.lava)Lava.act(d.lava);
   else if(d.beach)beachAct(...d.beach.split(','));
   else if(d.ws)wsAct(d.ws);
@@ -3068,8 +3070,24 @@ addEventListener('resize',tourPlace);
 /* Accounts: log in with Discord, and your progress follows you to every device. Playing without one works as always.
    An account belongs to a Discord ID number, never to a name, so any number of people can have the same name. */
 const DISCORD_ID='1588313885901979740'; // the public number of the Discord app. Not a secret
+const HERE=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),SERVER=HERE?'http://localhost:8766':'https://fishing3d.fastyjayden.workers.dev';
+/* How many of each icon exist. The server adds up the icons of everyone who has an account */
+const Exist=(()=>{
+  let all=null,at=0,busy=false;
+  const short=n=>{for(const [v,l] of[[1e12,'T'],[1e9,'B'],[1e6,'M']])if(n>=v)return Math.floor(n/v*10+1e-9)/10+l;return n.toLocaleString('en-US')}; // rounded down, so 1M really means a million
+  const count=i=>Math.max(all[i.id]||0,S.own[i.id]||0),text=i=>all?short(count(i))+' exist':'';
+  async function load(){
+    if(busy||Date.now()-at<30000)return;busy=true;at=Date.now();
+    try{const r=await fetch(SERVER+'/counts');if(r.ok)all=(await r.json()).counts}catch(e){}busy=false;
+    document.querySelectorAll('[data-exist]').forEach(e=>{const i=find(e.dataset.exist);if(i&&all)e.id==='exact'?e.textContent=count(i).toLocaleString('en-US'):e.textContent=text(i)});
+  }
+  const button=i=>{if(i.mod&&i.id.startsWith('custom/')||i.id==='default')return'';load();return`<button class="exist" data-exist="${i.id}" title="See the exact number">${text(i)}</button>`};
+  function open(id){const i=find(id),n=S.own[id]||0;if(!i||!all)return;
+    show(`<button class="x" data-close aria-label="Close">&times;</button><h2>${i.name}</h2><div class="prize">${pic(i)}</div><div class="exact" id="exact" data-exist="${id}">${count(i).toLocaleString('en-US')}</div><p style="margin:0">${count(i)===1?'exists':'exist'} in Picklet Modded</p><p>You own <strong>${n.toLocaleString('en-US')}</strong></p><p style="font-size:14px;opacity:.85;line-height:1.4">Counts the icons of everyone with an account.${Acc.me()||ALT?'':' Log in on your Profile to have yours counted too.'}</p>`);load()}
+  return{button,open,short,load,all:()=>all};
+})();
 const Acc=(()=>{
-  const MINE=KEY+'-account',GUEST=KEY+'-guest',LOGIN=KEY+'-login',HERE=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),API=(HERE?'http://localhost:8766':'https://fishing3d.fastyjayden.workers.dev')+'/account/';
+  const MINE=KEY+'-account',GUEST=KEY+'-guest',LOGIN=KEY+'-login',API=SERVER+'/account/';
   const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));return true}catch(e){return false}},drop=(...a)=>a.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   const born=Date.now(),obj=v=>v&&typeof v==='object'&&!Array.isArray(v),parse=s=>{try{const o=JSON.parse(s);return obj(o)?o:null}catch(e){return null}};
   let me=ALT?null:get(MINE),busy=false,edits=0,timer=0,last=0,sending=null,note='';if(!me?.token)me=null;
@@ -3105,9 +3123,9 @@ const Acc=(()=>{
     if(!me||!me.dirty||gone)return true;
     for(let go=0;go<4;go++){
       const at=edits,who=me;last=Date.now();let r;
-      try{r=await ask('save',{token:me.token,rev:me.rev},JSON.stringify(S))}catch(e){say(OFF);return false}
+      try{r=await ask('save',{token:me.token,rev:me.rev,own:S.own},JSON.stringify(S))}catch(e){say(OFF);return false}
       if(me!==who||gone)return false;
-      if(r.code===200){me.rev=r.rev;me.dirty=edits!==at;put(MINE,me);say('');return!me.dirty}
+      if(r.code===200){me.rev=r.rev;me.dirty=edits!==at;me.counted=1;put(MINE,me);say('');return!me.dirty}
       if(r.code===409){const o=parse(r.data);me.rev=r.rev;if(o){fold(S,o);rebuild()}save();continue} // another device saved first: keep both
       if(r.code===401){ended();return false}
       say(r.code===413?'Your save is too big to upload. Delete some of your own Workshop icons to make it fit.':OFF);return false;
@@ -3138,7 +3156,7 @@ const Acc=(()=>{
     if(r.code!==200||!r.token)return oops("Couldn't log in",r.why||'Something went wrong. Please try again.');
     const old=FRESH?'':JSON.stringify(S),mine={token:r.token,name:r.name,rev:r.rev,dirty:false},o=r.data&&parse(r.data);
     if(!put(GUEST,old)){ask('logout',{token:r.token}).catch(()=>{});drop(GUEST);return oops("Couldn't log in",FULL)}
-    if(o){if(!swap(r.data,{...mine,hello:true})){ask('logout',{token:r.token}).catch(()=>{});drop(GUEST);oops("Couldn't log in",FULL)}return}
+    if(o){if(!swap(r.data,{...mine,hello:true,counted:1})){ask('logout',{token:r.token}).catch(()=>{});drop(GUEST);oops("Couldn't log in",FULL)}return}
     me=mine;if(S.name==='Player')S.name=[...r.name].slice(0,24).join('');FRESH=false;S.joined=S.joined||Date.now();save();push();go('profile');
     show(`<h2>Account made!</h2><p style="line-height:1.45">Hi ${esc(r.name)}! Your progress now saves to your account. On another device, press Log in and use the same Discord account.</p><div class="acts"><button class="btn" data-close>Nice!</button></div>`);
   }
@@ -3146,7 +3164,7 @@ const Acc=(()=>{
     let r;try{r=await ask('load',{token:me.token,rev:me.rev})}catch(e){return say(OFF)}
     if(!me||gone)return;if(r.code===401){ended();if(!modal.classList.contains('show'))oops('You were logged out','Please log in again. Your progress is still on this device.');return}
     if(r.code!==200)return say(OFF);const o=r.data&&parse(r.data);
-    if(r.rev===me.rev||!o){if(me.dirty)push();return}
+    if(r.rev===me.rev||!o){if(me.dirty||!me.counted){me.dirty=true;push()}return} // counted: the server knows how many icons this account has
     if(!me.dirty&&!edits&&Date.now()-born<6000&&!onPageGame()){swap(r.data,{...me,rev:r.rev});return}
     me.rev=r.rev;fold(S,o);rebuild();save();push();redo();
   }
@@ -3171,7 +3189,8 @@ const Acc=(()=>{
       show(`<h2>Welcome back, ${esc(String(me.name))}!</h2><p style="line-height:1.45">${more?'Your account is loaded. This device also has progress of its own. Do you want to add it to your account?':'Your progress is loaded.'}</p><div class="acts">${more?'<button class="btn gray" data-close>No thanks</button><button class="btn" data-acc="add">Add it</button>':'<button class="btn" data-close>Play</button>'}</div>`)}
     check();
   }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&me?.dirty)push()});addEventListener('online',()=>{if(me?.dirty)push()});
+  const flush=()=>{const was=sending;push().then(()=>{if(was&&me?.dirty)push()})}; // if a save is already on its way, send the newest one right after it
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&me?.dirty)flush()});addEventListener('online',()=>{if(me?.dirty)push()});
   addEventListener('storage',e=>{if(!ALT&&e.key===MINE&&(get(MINE)?.token||'')!==(me?.token||'')){gone=true;location.reload()}}); // logged in or out in another tab
   return{me:()=>me,busy:()=>busy,card,act,start,fold};
 })();
