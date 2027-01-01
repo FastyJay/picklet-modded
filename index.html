@@ -500,6 +500,12 @@ function openEgg(k,again,demo){
 function closeHatch(){clearTimeout(timer);running=false;ready=false;hatch.classList.remove('show','ready');setTimeout(()=>{if(!hatch.classList.contains('show')){hatch.classList.remove('big');stopFx();stage.innerHTML=''}},160)}
 function dismiss(){running=false;if(ready)closeHatch()} // a click stops Auto Open, then closes once the reveal is done
 
+/* The number of this update. The server has the same one */
+const UPDATE=3;
+function cutOff(){
+  show('<div id="cut"><h2>Disconnected</h2><p>The connection to the server was lost.</p><div class="acts"><button class="btn gray" data-close>Close</button><button class="btn" data-d3="again">Rejoin</button></div></div>');
+  fetch(SERVER+'/list').then(r=>r.json()).then(l=>{if(l.v>UPDATE&&$('#cut'))show('<div id="cut"><h2>There is a new update!</h2><p>Refresh the page to get it, then join again.</p><div class="acts"><button class="btn gray" data-close>Later</button><button class="btn" onclick="location.reload()">Refresh</button></div></div>')}).catch(()=>{});
+}
 function show(html,wide){modal.innerHTML=`<div class="box ${wide?'wide':''}">${html}</div>`;modal.classList.add('show')}
 function closeModal(){modal.classList.remove('show');modal.innerHTML='';if(G?.phase==='ended'&&!G.live)show(G.results,true)} // round results stay until you choose
 function ask(k){show(`<p style="margin:4px 0">Are you sure you want to purchase ${S.multi===1?`the ${SHOP[k].name}`:`${S.multi} of the ${SHOP[k].name}`} for 0 coins?</p><div class="acts"><button class="btn red" data-close>Cancel</button><button class="btn" data-go="${k}">Confirm</button></div>`)}
@@ -2600,9 +2606,9 @@ const note=s=>{const e=$('#net3msg');if(e)e.textContent=s};
 function join(want){
   if(N||D)return;want={g:(GAMES[page]||GAMES.fish3d)[0],...want};if(want.mode==='code'){const w=/^\W*(fish|snow|obby|lava|fest|ball)/i.exec(want.code);if(w)want.g=w[1].toLowerCase()}if(rooms&&!rooms[ofG(want.g)[1]])return note(`The online server is not ready for ${ofG(want.g)[2]} yet. You can play with bots!`);if(want.g==='lava')return Lava.join(want);if(want.g==='fest')return Fest.join(want);note('Connecting...');let ws;try{ws=new WebSocket(`ws${TLS}://${NET}/ws`)}catch(e){return note('Could not connect.')}
   const n=N={ws,id:0,mute:new Set(),want,sent:0,last:'',ballAt:0,syncAt:0};n.beat=setInterval(()=>send({t:'hi'}),30000);
-  ws.onopen=()=>send({t:'join',v:2,name:S.name,icon:S.avatar,...want});
+  ws.onopen=()=>send({t:'join',v:UPDATE,name:S.name,icon:S.avatar,...want});
   ws.onmessage=e=>{if(N===n)got(JSON.parse(e.data))};
-  ws.onclose=()=>{clearInterval(n.beat);if(N!==n)return;N=null;if(!n.id)return note(n.why||'Could not reach the server. Check your internet and try again.');again=n.code?{mode:'code',code:n.code,g:want.g}:{mode:'public',g:want.g};leave();show('<h2>Disconnected</h2><p>The connection to the server was lost.</p><div class="acts"><button class="btn gray" data-close>Close</button><button class="btn" data-d3="again">Rejoin</button></div>')};
+  ws.onclose=()=>{clearInterval(n.beat);if(N!==n)return;N=null;if(!n.id)return note(n.why||'Could not reach the server. Check your internet and try again.');again=n.code?{mode:'code',code:n.code,g:want.g}:{mode:'public',g:want.g};leave();cutOff()};
 }
 let again=null;
 function quit(){const n=N;N=null;if(n){clearInterval(n.beat);n.ws.close()}}
@@ -3064,7 +3070,7 @@ function pageLava(){
   const o=S.lava;main.innerHTML=`<div class="pattern"></div><div class="page evt"><div class="art-lava"></div><h1>Floor is Lava</h1><p class="sky">Climb, quick! The lava is coming.</p><p>Pick a difficulty first: <b>Easy</b>, <b>Medium</b>, <b>Hard</b> or <b style="color:#ff8a8a">DEMON</b>. Online, everyone votes! Then climb before the lava comes up. Everything it touches catches fire, breaks, and drops whatever was on top of it. Cloth burns fast, wood is slower, metal is slowest, and stone never burns. Do not stand still: whatever you stand on heats up until it burns <b>you</b>. Dodge the fireballs, and get away from the red <b>!</b> before a geyser shoots up. Near the end, <b style="color:#fcd34d">gold ledges</b> slide out at the top, and they never burn (but geysers still reach them). In DEMON, one burn and you are out!</p>
   <div class="acts" style="justify-content:flex-start"><button class="btn" data-lava="enter">${soloBtn()}</button></div>${onlineBox('LAVA',CHATOK)}<div class="stats">${card5('Rounds won',o.wins.toLocaleString())}${card5('DEMON rounds won',o.by[3].toLocaleString())}${card5('Rounds played',o.rounds.toLocaleString())}${card5('Longest time',(o.best/1000).toFixed(1)+' s')}</div><h2>Controls</h2>${Lava.keys()}</div>`;netList();poll();
 }
-function lost(want,go){again=want;go();show('<h2>Disconnected</h2><p>The connection to the server was lost.</p><div class="acts"><button class="btn gray" data-close>Close</button><button class="btn" data-d3="again">Rejoin</button></div>')}
+function lost(want,go){again=want;go();cutOff()}
 const fzText=()=>{const f=frenzy();return f.on?'Right now!':`In ${Math.ceil(f.left/60000)} min`};
 function page3(){
   if(page==='snow3d')return pageSnow();if(page==='obby')return pagePeak();if(page==='lava')return pageLava();if(page==='ball')return pageBall();
@@ -3335,7 +3341,7 @@ const send=o=>{if(net?.ws.readyState===1)net.ws.send(JSON.stringify(o))};
 function sendMe(){const p=L.me,r=v=>Math.round(v*100)/100,d=[p.x/10,p.y/10,p.vx/10,p.vy/10,p.face,p.ground?1:0,p.out?0:p.hp,p.safe?1:0,0,0].map(r),s=d.join();if(s!==net.last){net.last=s;send({t:'s',d})}}
 function join(want){
   if(net||L)return;const note=F3.note;note('Connecting...');let ws;try{ws=new WebSocket(F3.ws)}catch(e){return note('Could not connect.')}
-  const n=net={ws,id:0,mute:new Set(),sent:0,last:''};n.beat=setInterval(()=>send({t:'hi'}),30000);ws.onopen=()=>send({t:'join',v:2,name:S.name,icon:S.avatar,...want,g:'lava'});ws.onmessage=e=>{if(net===n)got(JSON.parse(e.data))};
+  const n=net={ws,id:0,mute:new Set(),sent:0,last:''};n.beat=setInterval(()=>send({t:'hi'}),30000);ws.onopen=()=>send({t:'join',v:UPDATE,name:S.name,icon:S.avatar,...want,g:'lava'});ws.onmessage=e=>{if(net===n)got(JSON.parse(e.data))};
   ws.onclose=()=>{clearInterval(n.beat);if(net!==n)return;net=null;if(!n.id)return note(n.why||'Could not reach the server. Check your internet and try again.');F3.lost(n.code?{mode:'code',code:n.code,g:'lava'}:{mode:'public',g:'lava'},leave)};
 }
 function arrive(m){const i=find(m.icon),p=who2(m.name,i&&!i.id.startsWith('ws')&&i.img?i:DEF,{sid:m.id,snaps:[]});if(m.s){p.snaps.push({t:0,d:m.s});p.x=m.s[0]*10;p.y=m.s[1]*10}else p.x=-500;L.others.set(m.id,p);return p}
@@ -3390,7 +3396,7 @@ const send=o=>{if(net?.ws.readyState===1)net.ws.send(JSON.stringify(o))},body=id
 function join(want){
   if(net||G)return;F3.note('Connecting...');let ws;try{ws=new WebSocket(F3.ws)}catch(e){return F3.note('Could not connect.')}
   const n=net={ws,id:0,mute:new Set(),sent:0,last:''};n.beat=setInterval(()=>send({t:'hi'}),30000);
-  ws.onopen=()=>send({t:'join',v:2,name:S.name,icon:S.avatar,...want,g:'fest'});ws.onmessage=e=>{if(net===n)got(JSON.parse(e.data))};
+  ws.onopen=()=>send({t:'join',v:UPDATE,name:S.name,icon:S.avatar,...want,g:'fest'});ws.onmessage=e=>{if(net===n)got(JSON.parse(e.data))};
   ws.onclose=()=>{clearInterval(n.beat);if(net!==n)return;net=null;if(!n.id)return F3.note(n.why||'Could not reach the server. Check your internet and try again.');F3.lost(n.code?{mode:'code',code:n.code,g:'fest'}:{mode:'public',g:'fest'},leaveSnow)};
 }
 function quit(){const n=net;net=null;if(n){clearInterval(n.beat);n.ws.close()}}
