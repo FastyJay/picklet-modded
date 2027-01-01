@@ -2625,6 +2625,13 @@ function join(want){
 let again=null;
 function quit(){const n=N;N=null;if(n){clearInterval(n.beat);n.ws.close()}}
 const who=id=>id===N.id?D.me:D.others.get(id);
+// The owner of the game can start a frenzy for everyone online. The server checks the login, so showing this button to somebody else does nothing
+const forced=ms=>{if(D&&!D.snow&&!D.peak&&!D.city)D.force=Date.now()+min(ms,FZ.long)};
+async function startFrenzy(){
+  show('<h2>Starting...</h2>');let r;try{r=await Acc.frenzy()}catch(e){r={}}
+  if(r.code===200&&r.left){closeModal();forced(r.left);if(D)feed(r.ping?'You started a frenzy for everyone online! Discord gets a ping too.':'You started a frenzy for everyone online! No Discord ping this time, because there was one less than 10 minutes ago.');return}
+  show(`<h2>No frenzy</h2><p style="line-height:1.45">${r.code===200&&r.why?esc(r.why):r.code===403?'Only the owner of the game can do this. If that is you, log out and log in again.':'The server did not answer. Please try again.'}</p><div class="acts"><button class="btn" data-close>OK</button></div>`);
+}
 function arrive(m){const icon=find(m.icon),q=person(m.name,icon&&!icon.id.startsWith('ws')&&icon.img?icon:DEF,m.s?m.s[0]:0,m.s?m.s[2]:D.peak?-30:D.city?-45:38);Object.assign(q,{net:m.id,snaps:[],rodId:null,line:null});if(m.s)q.snaps.push({t:0,d:m.s});D.others.set(m.id,q);bots()}
 function gone(q){q.sides.forEach(e=>e.remove());q.tag.remove()}
 function got(m){
@@ -2632,7 +2639,7 @@ function got(m){
   if(m.t==='joined'){
     Object.assign(N,{id:m.id,code:m.code,room:m.room,max:m.max});note('');enter(m.g);if(!D)return quit();D.me.sid=N.id;
     D.me.tag.lastChild.textContent=N.name=m.name;D.me.x+=random()*12-6;m.players.forEach(arrive);bots();if(D.snow&&!D.snow.ref&&m.snow)catchUp(m.snow);if(D.peak&&m.game.seed){newPeak(m.game);for(const [id,place] of m.game.p){const q=body(id);if(q)q.place=place}}
-    if(!D.snow&&!D.peak)m.boats.forEach((o,i)=>{const b=D.boats[i];if(o.at)[b.x,b.z,b.yaw]=o.at;if(o.by){b.by=o.by;hideBoat(b)}else parkBoat(b)});if(m.ball&&!D.snow&&!D.peak&&!D.city)setBall(m.ball);
+    if(!D.snow&&!D.peak)m.boats.forEach((o,i)=>{const b=D.boats[i];if(o.at)[b.x,b.z,b.yaw]=o.at;if(o.by){b.by=o.by;hideBoat(b)}else parkBoat(b)});if(m.ball&&!D.snow&&!D.peak&&!D.city)setBall(m.ball);if(m.frenzy)forced(m.frenzy);
     feed(m.code?`Private server! Your code is <strong>${m.code}</strong>. Only share it with friends.`:`You joined <strong>public server ${m.room}</strong>. ${D.touch?'Tap Chat':'Press /'} ${D.snow||D.peak||D.city?'to chat. Never share private info like your address or phone number.':'for quick chat.'}`);return hud();
   }
   if(!D)return;if(['peak','top','peakend'].includes(m.t)){if(D.peak)heard5(m);return}if(['toss','hurt','ko','back','gift','took','phase','over'].includes(m.t)){if(D.snow&&!D.snow.ref)heard(m);return}
@@ -2642,6 +2649,7 @@ function got(m){
   else if(m.t==='out'){const o=D.others.get(m.id);if(!o)return;gone(o);D.others.delete(m.id);N.mute.delete(m.id);feed(`${name} left`);bots();hud()}
   else if(m.t==='slow')feed('Slow down a little!');
   else if(m.t==='drive'){const b=D.boats[m.i];b.by=m.id;hideBoat(b);if(m.id===N.id){D.asked=0;if(D.state==='walk'){D.drive=b;D.me.swim=false}else send({t:'drive',i:-1})}}
+  else if(m.t==='frenzy')forced(m.left);
   else if(m.t==='park'){const b=D.boats[m.i];b.by=0;b.v=0;if(D.drive===b)return;if(m.at)[b.x,b.z,b.yaw]=m.at;parkBoat(b)}
   else if(m.t==='ball')setBall(m.b);
   else if(!q)return;
@@ -2702,7 +2710,7 @@ function watchNext(step){const l=watchable(),i=l.indexOf(D.watch);if(!l.length){
 function enter(g){
   const snow=g==='snow',obby=g==='obby',ball=g==='ball';leaveBeach();leaveSnow();closeModal();HT=SEA;const w=snow?buildSnow():obby?buildPeak():ball?buildCity():build();HT=snow?SNOWY:obby||ball?FLAT:SEA;beach.classList.toggle('peak',obby);beach.classList.toggle('city',ball);
   beach.innerHTML=`<div id="holes"></div><canvas id="view3"></canvas><div id="tags"></div><div id="cross"${snow?' class="aim"':''}></div>
-  <div class="bt"><button class="btn" data-d3="leave">Teleporter</button><button class="btn only-touch" data-d3="menu">Menu</button><button class="btn" data-d3="spec">Spectate</button>${obby?'':ball?'<button class="btn" data-d3="zones">Change timezone</button>':'<button class="btn" data-d3="sky"></button>'}<button class="btn" data-d3="sound">Sound: ${S.sound==='off'?'off':'on'}</button><button class="btn" data-d3="help">Controls</button>${N?'<button class="btn" data-d3="players" id="who3"></button><button class="btn" data-d3="talk">Chat</button>':'<button class="btn only-touch" data-d3="talk">Chat</button>'}<button class="btn only-touch" data-d3="emotes">Emotes</button></div>
+  <div class="bt"><button class="btn" data-d3="leave">Teleporter</button><button class="btn only-touch" data-d3="menu">Menu</button><button class="btn" data-d3="spec">Spectate</button>${obby?'':ball?'<button class="btn" data-d3="zones">Change timezone</button>':'<button class="btn" data-d3="sky"></button>'}${!snow&&!obby&&!ball&&Acc.owner()?'<button class="btn" data-d3="force">Start Frenzy</button>':''}<button class="btn" data-d3="sound">Sound: ${S.sound==='off'?'off':'on'}</button><button class="btn" data-d3="help">Controls</button>${N?'<button class="btn" data-d3="players" id="who3"></button><button class="btn" data-d3="talk">Chat</button>':'<button class="btn only-touch" data-d3="talk">Chat</button>'}<button class="btn only-touch" data-d3="emotes">Emotes</button></div>
   ${snow?'<div class="hp" id="info3"><i><u></u></i><b>100</b></div><div class="match" role="status"><span id="mlabel"></span><b id="mtime"></b></div>':obby?'<div class="hp" id="info3"></div><div class="match" role="status"><span id="mlabel"></span><b id="mtime"></b></div><div id="climb"></div>':ball?'<div class="match" role="status"><span id="mlabel"></span><b id="mtime"></b></div><div id="big2"></div>':'<div class="hp" id="info3"><span id="eggs3"></span><span id="fz3"></span></div><div id="big2"></div>'}<div id="air3"><i><u></u></i>Air</div><div class="feed" id="feed"></div>
   <div class="bl"><button class="btn" data-d3="lock"><kbd>L</kbd> <span id="lockt">Shift Lock: off</span></button>${snow?`<button class="btn" data-snow="stats" aria-label="Your Snowfest stats">&#10052; <span id="sscore3">${S.snow.score.toLocaleString()}</span></button><button class="btn" data-d3="board">Scores</button>`:obby?`<button class="btn" data-d3="restart"><kbd>R</kbd> Restart</button>${N?'':`<button class="btn" data-d3="cp">Checkpoints: ${S.obby.cp}</button>`}`:ball?'<button class="btn" data-d3="preview">Preview Drop</button>':`<button class="btn" data-beach="fish">Fish <span style="opacity:.7">${S.fish.length}</span></button><button class="btn" data-beach="rods">Rods</button><button class="btn" data-beach="index">Index</button>`}</div><div id="mid"></div>${snow?'<div id="board"></div><div id="respawn"><div><b>Respawning...</b><i><u></u></i></div></div>':''}<input id="say3" class="field" maxlength="90" placeholder="Say something, then press Enter" aria-label="Chat" enterkeyhint="send" autocomplete="off">${ball?`<div id="hot3"><button data-d3="gear" aria-label="Sparkler" aria-pressed="false" title="Sparkler"><i>1</i>${SPARK}<small>Sparkler</small></button></div>`:''}<div id="quick3"></div><div id="spec3"><button class="btn" data-d3="prev" aria-label="Previous player">&#9664; <kbd>A</kbd></button><span role="status"><small>Spectating</small><b></b></span><button class="btn" data-d3="next" aria-label="Next player"><kbd>D</kbd> &#9654;</button><button class="btn gray" data-d3="unspec">Stop</button></div><div id="pad"><div id="stick"><i></i></div><button id="dive3">Dive</button><button id="jump3">Jump</button>${snow?'<button id="toss3">Throw</button>':''}<button id="lock3" data-d3="lock" aria-label="Shift lock">Shift Lock</button><button id="pov3" data-d3="pov">1st Person</button></div>`;
   beach.classList.add('show');const canvas=$('#view3');
@@ -2755,6 +2763,7 @@ function act(a){
   if(D.city){if(a==='zones')return zones();if(k==='zone'){closeModal();return setZone(+v)}if(a==='preview')return preview();if(a==='gear')return gear();if(k==='food')return pick6(+v);if(a==='serve')return serve6()}if(a==='lock')shiftLock(!D.lock);else if(a==='pov')pov();else if(a==='leave')leave();else if(a==='stop')stop();else if(a==='go')cast();else if(a==='use')use();
   else if(a==='sound'){S.sound=S.sound==='off'?'on':'off';save();$('[data-d3=sound]').textContent='Sound: '+S.sound}
   else if(a==='sky'){const o=['auto','day','sunset','night'];S.d3.sky=o[(o.indexOf(S.d3.sky)+1)%4];save();hud()}
+  else if(a==='force'){unlock();show('<h2>Start a frenzy?</h2><p style="line-height:1.45">It starts for everyone playing Fishing 3D online, lasts 3 minutes, and pings the Frenzy Ping role on Discord.</p><div class="acts"><button class="btn gray" data-close>Cancel</button><button class="btn" data-d3="forceyes">Start!</button></div>')}else if(a==='forceyes')startFrenzy();
   else if(a==='clues')clues();else if(a==='hint'){const q=trail();if(q&&q.n<8){q.hint=1;save();clues()}}else if(k==='answer')answer(+v);else if(a==='wear')wear();else if(a==='help'){unlock();show(`${X}<h2>Controls</h2>${keyList()}`,true)}
 }
 const parkBoat=b=>{b.turn=0;const w=abs(sin(b.yaw)),c=abs(cos(b.yaw)),a=c*2.7+w*6,d=c*6+w*2.7;Object.assign(b.s,{x0:b.x-a,x1:b.x+a,z0:b.z-d,z1:b.z+d,y0:D.city?CF:-.6,y1:D.city?CF+b.k.h:.8})};
@@ -2856,12 +2865,12 @@ function drawTrail(put,T){
 }
 /* Fishing frenzy: 3 minutes every half hour (at :00 and :30), so everyone online gets it together.
    Add ?frenzy to the address to start one right away when you play solo */
-const FZ={every:1800000,long:180000,luck:3},frenzy=()=>{const t=(Date.now()+(D?.fzo||0))%FZ.every;return{on:t<FZ.long,left:(t<FZ.long?FZ.long:FZ.every)-t}};
+const FZ={every:1800000,long:180000,luck:3},frenzy=()=>{const extra=(D?.force||0)-Date.now(),t=(Date.now()+(D?.fzo||0))%FZ.every;if(extra>0&&!(t<FZ.long&&FZ.long-t>extra))return{on:true,left:extra};return{on:t<FZ.long,left:(t<FZ.long?FZ.long:FZ.every)-t}};
 function banner(a,c){const e=$('#big2');if(!e)return;e.innerHTML=`<b>${a}</b><span>${c}</span>`;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
 const GOLD=10,eggTop=()=>S.d3.eggs.length>=EGGPOS.length,JELLY=[[-14,-14,-8],[6,-17,-33],[16,-19,21],[29,-14,8],[24,-20,3],[31,-16,-18],[-10,-18,33],[-26,-18,-6]];
 function seaFrame(dt,under){
   const b=D,p=b.me,f=frenzy(),z=$('#fz3');b.fz=clamp((b.fz||0)+(f.on?dt:-dt)/3,0,1);
-  if(f.on!==b.fzOn){if(f.on){banner('Fishing Frenzy!','3x luck and double fish for 3 minutes!');sound('frenzy');feed('<strong>FISHING FRENZY!</strong> 3x luck, and every catch gives 2 fish!')}else if(b.fzOn)feed('The frenzy is over. The next one is in 27 minutes!');b.fzOn=f.on;b.fzWarn=f.on||f.left<55000}
+  if(f.on!==b.fzOn){if(f.on){banner('Fishing Frenzy!','3x luck and double fish for 3 minutes!');sound('frenzy');feed('<strong>FISHING FRENZY!</strong> 3x luck, and every catch gives 2 fish!')}else if(b.fzOn)feed(`The frenzy is over. The next one is in ${Math.ceil(f.left/60000)} minutes!`);b.fzOn=f.on;b.fzWarn=f.on||f.left<55000}
   if(!b.fzWarn&&f.left<60000){b.fzWarn=true;feed('The sky is changing... <strong>Frenzy in 1 minute!</strong> Get to the water!')}
   if(z){const t=f.on?`FRENZY! ${mins(f.left)}`:`Frenzy in ${mins(f.left)}`;if(z.textContent!==t){z.textContent=t;if((z.className==='on')!==f.on)z.className=f.on?'on':''}}
   if(f.on&&!under){if(!calm()&&b.bits.length<110&&random()<dt*22)bit(p.x+(random()-.5)*60,max(0,p.y)+8+random()*14,p.z+(random()-.5)*60,(random()-.5)*3+1.5,-2.5,(random()-.5)*3,.22+random()*.22,any([[1,.6,.82],[1,.8,.92],[1,.45,.75]]),3.6,0,.6);
@@ -3538,7 +3547,7 @@ const Acc=(()=>{
   const MINE=KEY+'-account',GUEST=KEY+'-guest',LOGIN=KEY+'-login',API=SERVER+'/account/';
   const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));return true}catch(e){return false}},drop=(...a)=>a.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   const born=Date.now(),obj=v=>v&&typeof v==='object'&&!Array.isArray(v),parse=s=>{try{const o=JSON.parse(s);return obj(o)?o:null}catch(e){return null}};
-  let me=ALT?null:get(MINE),busy=false,edits=0,timer=0,last=0,sending=null,note='';if(!me?.token)me=null;
+  let me=ALT?null:get(MINE),busy=false,edits=0,timer=0,last=0,sending=null,note='',boss=false;if(!me?.token)me=null;
   // A message is one line of JSON, then the save itself
   const ask=async(what,head,data='')=>{const r=await fetch(API+what,{method:'POST',body:JSON.stringify(head)+'\n'+data}),s=await r.text(),n=s.indexOf('\n');let o={};try{o=JSON.parse(n<0?s:s.slice(0,n))}catch(e){}return{...o,code:r.status,data:n<0?'':s.slice(n+1)}};
   /* Put save b into save a. Nothing you own is ever lost: the bigger number wins and lists are joined */
@@ -3618,12 +3627,12 @@ const Acc=(()=>{
     if(!put(GUEST,old)){ask('logout',{token:r.token}).catch(()=>{});drop(GUEST);return oops("Couldn't log in",FULL)}
     put(COUNT,{...(get(COUNT)||{}),off:true});
     if(o){if(!swap(r.data,{...mine,hello:true,counted:1})){ask('logout',{token:r.token}).catch(()=>{});drop(GUEST);oops("Couldn't log in",FULL)}return}
-    me=mine;if(S.name==='Player')S.name=[...r.name].slice(0,24).join('');FRESH=false;S.joined=S.joined||Date.now();save();push();tell();go('profile');
+    me=mine;boss=!!r.owner;if(S.name==='Player')S.name=[...r.name].slice(0,24).join('');FRESH=false;S.joined=S.joined||Date.now();save();push();tell();go('profile');
     show(`<h2>Account made!</h2><p style="line-height:1.45">Hi ${esc(r.name)}! Your progress now saves to your account. On another device, press Log in and use the same Discord account.</p><div class="acts"><button class="btn" data-close>Nice!</button></div>`);
   }
   async function check(){ // did another device play since this one was last open?
     let r;try{r=await ask('load',{token:me.token,rev:me.rev})}catch(e){return say(OFF)}
-    if(!me||gone)return;if(r.code===401){ended();if(!modal.classList.contains('show'))oops('You were logged out','Please log in again. Your progress is still on this device.');return}
+    if(!me||gone)return;boss=r.code===200&&!!r.owner;if(r.code===401){ended();if(!modal.classList.contains('show'))oops('You were logged out','Please log in again. Your progress is still on this device.');return}
     if(r.code!==200)return say(OFF);const o=r.data&&parse(r.data);
     if(r.rev===me.rev||!o){if(me.dirty||!me.counted){me.dirty=true;push()}return} // counted: the server knows how many icons this account has
     if(!me.dirty&&!edits&&Date.now()-born<6000&&!onPageGame()){swap(r.data,{...me,rev:r.rev});return}
@@ -3653,7 +3662,7 @@ const Acc=(()=>{
   const flush=()=>{const was=sending;push().then(()=>{if(was&&me?.dirty)push()})}; // if a save is already on its way, send the newest one right after it
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&me?.dirty)flush();if(document.hidden&&ct&&Date.now()-cl>10000)tell()});addEventListener('online',()=>{if(me?.dirty)push()});
   addEventListener('storage',e=>{if(!ALT&&e.key===MINE&&(get(MINE)?.token||'')!==(me?.token||'')){gone=true;location.reload()}}); // logged in or out in another tab
-  return{me:()=>me,busy:()=>busy,card,act,start,fold,tell};
+  return{me:()=>me,busy:()=>busy,card,act,start,fold,tell,owner:()=>!!me&&boss,frenzy:()=>ask('frenzy',{token:me?.token})};
 })();
 addEventListener('keydown',e=>{if(step<0)return;if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight'&&step<TOUR.length-1)tour(step+1);else if(e.key==='ArrowLeft'&&step>0)tour(step-1);else if(e.key!=='Enter'&&e.key!==' '&&e.key!=='Tab')return;e.stopPropagation()},true);
 render();Acc.start();
