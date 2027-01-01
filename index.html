@@ -2188,7 +2188,7 @@ const note=s=>{const e=$('#net3msg');if(e)e.textContent=s};
 function join(want){
   if(N||D)return;want={g:(GAMES[page]||GAMES.fish3d)[0],...want};if(want.mode==='code'){const w=/^\W*(fish|snow|obby|lava|fest)/i.exec(want.code);if(w)want.g=w[1].toLowerCase()}if(rooms&&!rooms[ofG(want.g)[1]])return note(`The online server is not ready for ${ofG(want.g)[2]} yet. You can play with bots!`);if(want.g==='lava')return Lava.join(want);if(want.g==='fest')return Fest.join(want);note('Connecting...');let ws;try{ws=new WebSocket(`ws${TLS}://${NET}/ws`)}catch(e){return note('Could not connect.')}
   const n=N={ws,id:0,mute:new Set(),want,sent:0,last:'',ballAt:0,syncAt:0};n.beat=setInterval(()=>send({t:'hi'}),30000);
-  ws.onopen=()=>send({t:'join',v:1,name:S.name,icon:S.avatar,...want});
+  ws.onopen=()=>send({t:'join',v:2,name:S.name,icon:S.avatar,...want});
   ws.onmessage=e=>{if(N===n)got(JSON.parse(e.data))};
   ws.onclose=()=>{clearInterval(n.beat);if(N!==n)return;N=null;if(!n.id)return note(n.why||'Could not reach the server. Check your internet and try again.');again=n.code?{mode:'code',code:n.code,g:want.g}:{mode:'public',g:want.g};leave();show('<h2>Disconnected</h2><p>The connection to the server was lost.</p><div class="acts"><button class="btn gray" data-close>Close</button><button class="btn" data-d3="again">Rejoin</button></div>')};
 }
@@ -2244,7 +2244,7 @@ function players(){
   unlock();const row=(p,you)=>`<div class="row">${pic(p.icon)}<span>${esc(you?N.name:p.name)}${you?'<small>You</small>':''}</span>${you?'':`<button class="btn" data-d3="watch,${p.net}">Spectate</button><button class="btn gray" data-d3="mute,${p.net}">${N.mute.has(p.net)?'Unmute':'Mute'}</button>`}</div>`;
   show(`${X}<h2>${N.code?'Private server':'Public server '+N.room}</h2>${N.code?`<p style="margin:4px 0">Friends can join with this code:</p><div class="code3">${N.code}</div><p style="margin:4px 0;opacity:.8">Only give it to people you know.</p>`:''}${row(D.me,true)}${[...D.others.values()].map(q=>row(q)).join('')}`);
 }
-function quickMenu(on,ask){const e=$('#quick3');if(!e)return;beach.classList.toggle('quick',!!on);e.style.display=on?'flex':'none';if(!on)return;const key=i=>i<10?`<kbd>${(i+1)%10}</kbd> `:'',q=ASK[ask],here=ask===15?hereNow():-1;e.innerHTML=q?`<b>${quicks()[ask]}</b>`+q[1].map((s,i)=>`<button class="btn${i===here?' go':''}" data-d3="quick,${ask},${i}">${key(i)}${s[0].toUpperCase()+s.slice(1)}${i===here?' (you are here)':''}</button>`).join('')+'<button class="btn gray" data-d3="quick,-1">Back</button>':QORDER.map((n,i)=>`<button class="btn" data-d3="quick,${n}">${key(i)}${quicks()[n]}</button>`).join('')}
+function quickMenu(on,ask){const e=$('#quick3');if(!e)return;beach.classList.toggle('quick',!!on);e.style.display=on?'flex':'none';if(!on)return;unlock();const key=i=>i<10?`<kbd>${(i+1)%10}</kbd> `:'',q=ASK[ask],here=ask===15?hereNow():-1;e.innerHTML=q?`<b>${quicks()[ask]}</b>`+q[1].map((s,i)=>`<button class="btn${i===here?' go':''}" data-d3="quick,${ask},${i}">${key(i)}${s[0].toUpperCase()+s.slice(1)}${i===here?' (you are here)':''}</button>`).join('')+'<button class="btn gray" data-d3="quick,-1">Back</button>':QORDER.map((n,i)=>`<button class="btn" data-d3="quick,${n}">${key(i)}${quicks()[n]}</button>`).join('')}
 const emotes=()=>{const open=!quickOpen();quickMenu(open);if(open)$('#quick3').innerHTML=['Wave','Dance','Flip'].map((n,i)=>`<button class="btn" data-d3="emo,${i+1}">${n}</button>`).join('')};
 function emote(n){const b=D;if(b.state!=='walk'||b.drive||b.watch)return;b.me.emo={k:n,t:b.now};if(N)send({t:'emo',n})}
 const quickOpen=()=>$('#quick3')?.style.display==='flex';
@@ -2309,7 +2309,7 @@ function shiftLock(on){
   const b=D;if(!b||!!b.lock===on||on&&b.watch)return;b.lock=on;beach.classList.toggle('locked',on);const e=$('#lockt');if(e)e.textContent='Shift Lock: '+(on?'on':'off');if(on){b.drag=null;if(!b.touch)lockIn()}else if(b.zoom>1.5&&!b.snow)unlock();
   if(on&&!b.toldLock){b.toldLock=true;feed(b.touch?'<strong>Shift lock is on!</strong> You always face where you look':'<strong>Shift lock is on!</strong> Move the mouse to turn, and press Esc to get it back')}
 }
-document.addEventListener('pointerlockchange',()=>{if(D?.lock&&!D.touch&&!document.pointerLockElement&&document.hasFocus()&&!busy()&&!typing())shiftLock(false)}); // Esc turns it off, but menus and chat only pause it
+document.addEventListener('pointerlockchange',()=>{if(D?.lock&&!D.touch&&!document.pointerLockElement&&document.hasFocus()&&!busy()&&!typing()&&!quickOpen())shiftLock(false)}); // Esc turns it off, but menus and chat only pause it
 function hud(){const e=$('#eggs3'),n=S.d3.eggs.length;if(!D)return;trailHud();if(e)e.textContent=`Hidden eggs ${n} / ${EGGPOS.length}`;const sk=$('[data-d3=sky]');if(sk)sk.textContent='Sky: '+S.d3.sky;if(N)$('#who3').textContent=`Players ${D.others.size+1} / ${N.max}`}
 const KEYS=[['W A S D','Move (or arrow up and down)'],['Space','Jump, or swim up'],['Shift','Sprint'],['L','Shift lock: always face where you look'],['C','Dive down while swimming'],['Mouse wheel','Zoom. All the way in is first person'],['Drag the mouse','Look around (or arrow left and right)'],['F or click','Cast, then click when the line is in the green'],['E','Use shops, boats and chests'],['1 2 3','Wave, dance, flip'],['V','Spectate other players. A and D switch, Esc stops'],['/','Chat']];
 const TOUCHES=[['Left side','Drag to walk. Push all the way to sprint'],['Right side','Drag to look around'],['Shift Lock','You always face where you look'],['Pinch','Zoom with two fingers. All the way in is first person'],['1st Person','Switch between first and third person'],['Jump','Jump, or swim up'],['Dive','Swim down'],['Fish','Cast, then tap the screen when the line is in the green'],['Menu','Your fish, rods, sky, sound and more']];
@@ -2615,7 +2615,7 @@ addEventListener('keydown',e=>{
   if(b.touch&&e.code)setTouch(false);
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Slash','Tab'].includes(c)&&(c!=='Tab'||b.snow))e.preventDefault();
   if(e.defaultPrevented&&c==='Space'&&b.state==='result')return;b.keys[c]=true;if(e.repeat)return;
-  if(c==='KeyL')return shiftLock(!b.lock);if(b.lock&&!b.touch&&c!=='Escape'&&!document.pointerLockElement)lockIn();if(c==='Escape'&&b.lock)shiftLock(false);
+  if(c==='KeyL')return shiftLock(!b.lock);if(b.lock&&!b.touch&&c!=='Escape'&&c!=='Slash'&&!quickOpen()&&!document.pointerLockElement)lockIn();if(c==='Escape'&&b.lock)shiftLock(false);
   if(c==='Escape')return quickOpen()?quickMenu(false):b.watch?watch(null):stop();if(c==='KeyV')return act('spec');if(b.watch&&(c==='KeyA'||c==='KeyD'))return watchNext(c==='KeyD'?1:-1);
   if(b.state==='reel'&&(c==='Space'||c==='Enter'||c==='KeyF')){delete b.keys.Space;return reelIn()}
   if(c==='KeyR'&&b.peak)act('restart');else if(c==='KeyF')cast();else if(c==='KeyE'||c==='Enter'&&b.snow)use();else if(c==='Slash')talk();else if(/^Digit\d$/.test(c)&&quickOpen())$('#quick3').querySelectorAll('button')[(+c[5]+9)%10]?.click();
@@ -2918,7 +2918,7 @@ const send=o=>{if(net?.ws.readyState===1)net.ws.send(JSON.stringify(o))};
 function sendMe(){const p=L.me,r=v=>Math.round(v*100)/100,d=[p.x/10,p.y/10,p.vx/10,p.vy/10,p.face,p.ground?1:0,p.out?0:p.hp,p.safe?1:0,0,0].map(r),s=d.join();if(s!==net.last){net.last=s;send({t:'s',d})}}
 function join(want){
   if(net||L)return;const note=F3.note;note('Connecting...');let ws;try{ws=new WebSocket(F3.ws)}catch(e){return note('Could not connect.')}
-  const n=net={ws,id:0,mute:new Set(),sent:0,last:''};n.beat=setInterval(()=>send({t:'hi'}),30000);ws.onopen=()=>send({t:'join',v:1,name:S.name,icon:S.avatar,...want,g:'lava'});ws.onmessage=e=>{if(net===n)got(JSON.parse(e.data))};
+  const n=net={ws,id:0,mute:new Set(),sent:0,last:''};n.beat=setInterval(()=>send({t:'hi'}),30000);ws.onopen=()=>send({t:'join',v:2,name:S.name,icon:S.avatar,...want,g:'lava'});ws.onmessage=e=>{if(net===n)got(JSON.parse(e.data))};
   ws.onclose=()=>{clearInterval(n.beat);if(net!==n)return;net=null;if(!n.id)return note(n.why||'Could not reach the server. Check your internet and try again.');F3.lost(n.code?{mode:'code',code:n.code,g:'lava'}:{mode:'public',g:'lava'},leave)};
 }
 function arrive(m){const i=find(m.icon),p=who2(m.name,i&&!i.id.startsWith('ws')&&i.img?i:DEF,{sid:m.id,snaps:[]});if(m.s){p.snaps.push({t:0,d:m.s});p.x=m.s[0]*10;p.y=m.s[1]*10}else p.x=-500;L.others.set(m.id,p);return p}
@@ -2973,7 +2973,7 @@ const send=o=>{if(net?.ws.readyState===1)net.ws.send(JSON.stringify(o))},body=id
 function join(want){
   if(net||G)return;F3.note('Connecting...');let ws;try{ws=new WebSocket(F3.ws)}catch(e){return F3.note('Could not connect.')}
   const n=net={ws,id:0,mute:new Set(),sent:0,last:''};n.beat=setInterval(()=>send({t:'hi'}),30000);
-  ws.onopen=()=>send({t:'join',v:1,name:S.name,icon:S.avatar,...want,g:'fest'});ws.onmessage=e=>{if(net===n)got(JSON.parse(e.data))};
+  ws.onopen=()=>send({t:'join',v:2,name:S.name,icon:S.avatar,...want,g:'fest'});ws.onmessage=e=>{if(net===n)got(JSON.parse(e.data))};
   ws.onclose=()=>{clearInterval(n.beat);if(net!==n)return;net=null;if(!n.id)return F3.note(n.why||'Could not reach the server. Check your internet and try again.');F3.lost(n.code?{mode:'code',code:n.code,g:'fest'}:{mode:'public',g:'fest'},leaveSnow)};
 }
 function quit(){const n=net;net=null;if(n){clearInterval(n.beat);n.ws.close()}}
