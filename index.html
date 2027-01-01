@@ -509,7 +509,7 @@ function closeHatch(){clearTimeout(timer);running=false;ready=false;hatch.classL
 function dismiss(){running=false;if(ready)closeHatch()} // a click stops Auto Open, then closes once the reveal is done
 
 /* The number of this update. The server has the same one */
-const UPDATE=3;
+const UPDATE=4;
 function cutOff(){
   show('<div id="cut"><h2>Disconnected</h2><p>The connection to the server was lost.</p><div class="acts"><button class="btn gray" data-close>Close</button><button class="btn" data-d3="again">Rejoin</button></div></div>');
   fetch(SERVER+'/list').then(r=>r.json()).then(l=>{if(l.v>UPDATE&&$('#cut'))show('<div id="cut"><h2>There is a new update!</h2><p>Refresh the page to get it, then join again.</p><div class="acts"><button class="btn gray" data-close>Later</button><button class="btn" onclick="location.reload()">Refresh</button></div></div>')}).catch(()=>{});
