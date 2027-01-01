@@ -2476,7 +2476,7 @@ function setup(canvas,w){
 }
 
 /* Walking, jumping and landing are sound files: [file, volume]. The others are made on the spot */
-const SFX='https://picklet.blooktools.com/',FILES={walk:['walking-roblox.mp3',1.8],jump:['action_jump.mp3',2.2],land:['orginal-roblox-land-sound.mp3',2]},clips={};
+const SFX='https://picklet.blooktools.com/',FILES={walk:['walking-roblox.mp3',1.8],jump:['action_jump.mp3',2.2],land:['orginal-roblox-land-sound.mp3',2],cotd:['cotd.MP3',1]},clips={};
 function loadSounds(ac){for(const k in FILES)if(!clips[k])fetch(SFX+FILES[k][0]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>clips[k]=b).catch(()=>{})}
 function clip(k){const a=D.ac,s=a.createBufferSource(),g=a.createGain();s.buffer=clips[k];g.gain.value=FILES[k][1];s.connect(g).connect(a.destination);return{s,g}}
 /* Footsteps loop while you walk, faster when you sprint, and fade out when you stop */
@@ -2574,7 +2574,7 @@ async function reelIn(){
   splash(h[0],h[2],.6+sc*.4);const face=atan2(p.x-h[0],p.z-h[2]);p.rod=-.4;
   await tw(LAND.ms[f.rarity]*1.35,'lin',t=>{c.at=[lerp(h[0],p.x,t),lerp(0,p.y+3.6,t)+sin(PI*t)*LAND.height[f.rarity]/14,lerp(h[2],p.z,t)];c.yaw=face;c.pitch=lerp(-1.1,.9,t);c.bob=[...c.at]});if(D!==b)return;
   for(let i=0;i<22;i++){const a=i/22*6.28;bit(p.x,p.y+3.6,p.z,cos(a)*13,6+random()*8,sin(a)*13,.4,rgb(FR[f.rarity][1]),.8,40,.7)}
-  b.cast=null;b.state='walk';b.fov=0;p.rod=0;sound('win');count();trailFish();if(N)send({t:'catch',f:f.id});
+  b.cast=null;b.state='walk';b.fov=0;p.rod=0;if(f.rarity==='COTD'&&clips.cotd&&S.sound!=='off'&&D.ac&&!document.hidden)clip('cotd').s.start();else sound('win');count();trailFish();if(N)send({t:'catch',f:f.id});
   feed(`<strong>${esc(S.name)}</strong> just pulled ${an(FR[f.rarity][0])} <strong>${FR[f.rarity][0]} ${f.name}</strong>${two?' <strong>x2</strong>':''}`);unlock();showCatch(f,isNew);
 }
 const count=()=>{const e=$('[data-beach=fish] span');if(e)e.textContent=S.fish.length};
