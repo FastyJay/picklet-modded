@@ -53,6 +53,7 @@ button.pill:hover{background:#0000009e}
 .tag{position:absolute;left:50%;top:calc(100% + var(--e)*.107);transform:translateX(-50%) rotate(-2deg);display:flex;align-items:center;gap:calc(var(--e)*.045);background:#fff8ec;color:#7a4a20;border-radius:calc(var(--e)*.0625);padding:calc(var(--e)*.027) calc(var(--e)*.09);font-weight:800;font-size:calc(var(--e)*.17);line-height:1.2;white-space:nowrap;box-shadow:0 calc(var(--e)*.027) 0 #7a4a2059;pointer-events:none}
 .slot:nth-child(2n) .tag{transform:translateX(-50%) rotate(2deg)}
 .tag img{width:calc(var(--e)*.196);height:calc(var(--e)*.196)}
+.slot .tag.bye{background:#dc2626;color:#fff;font-variant-numeric:tabular-nums}
 @media(hover:none){.odds{opacity:1}}
 @media(max-width:900px){
  .shop{overflow:auto}.top{position:relative}
@@ -357,7 +358,7 @@ Mutated Factory|mutatedfactory.webp|mutatedfactory|Phone Fist,U,38,phonefist;Err
 Space|space.svg|space|Venus,U,21,venus;Moon,U,21,moon;Uranus,U,21,uranus;Jupiter,R,9,jupiter;Neptune,R,9,neptune;Mars,R,9,mars;Saturn,E,4,saturn;Mercury,E,4,mercury;Earth,L,1,earth;Pluto,H,0.05,pluto;Black Hole,H,0.03,blackhole;Sun,P,0.004,sun;Picklenaut,P,0.001,picklenaut
 Snowy Monsters|snowy.webp|snowy|Ice Slime,U,30,iceslime;Chill-o-Wisp,U,20,chillowisp;Haunted Snow Globe,U,20,hauntedsnowglobe;Soaked Gingerbread,R,10,soakedgingerbread;Wreath Monster,R,10,wreathmonster;Wraith,E,5,wraith;Snowy Golem,E,4,snowygolem;SRNta Claus,L,1,srntaclaus;Present Mimic,H,0.25,presentmimic;Calm Pottery Poltergeist,H,0.15,calmpotterypoltergeist;Wendigo,H,0.1,wendigo;Gift Monster,H,0.1,giftmonster;Frostbite,M,0.03,frostbite;Yeti,P,0.005,yeti;Nightmare Toy Duck,P,0.001,nightmaretoyduck;Gingerbread Dragon,P,0.001,gingerbreaddragon`;
 // Collection only (not sold in the store): title | show before this store egg | folder | items
-const EXTRA=`Hidden Icons|Color|hidden|Realyomobile,P,-1,https://picklet.blooktools.com/Realyomobile.png;Rainbowmobile,H,0,https://picklet.blooktools.com/Realbowmobile.png;Day 1,P,100,day1;Emoji Egg,C,100,?;Space Monk,P,100,spacemonk.svg;Fun Yellow,E,0,../colors/funyellow;Picklet,H,-,picklet.svg;Inquiziti,P,-,inquiziti;Mango,H,-,mango;Lagoon,M,-,lagoon.svg;Queen Bee,P,-,../easter/queenbee;Spring Dragon,P,-,../easter/springdragon;Baby Spring Dragon,P,-,../easter/babyspringdragon;Spring Chick,P,-,../easter/springchick;Easter Lily,P,-,../easter/easterlily;Waymore Fruit,P,-,../fruit/waymorefruit
+const EXTRA=`Hidden Icons|Color|hidden|2027 Balloon,P,100,https://picklet.blooktools.com/2027-balloon.png;Realyomobile,P,-1,https://picklet.blooktools.com/Realyomobile.png;Rainbowmobile,H,0,https://picklet.blooktools.com/Realbowmobile.png;Day 1,P,100,day1;Emoji Egg,C,100,?;Space Monk,P,100,spacemonk.svg;Fun Yellow,E,0,../colors/funyellow;Picklet,H,-,picklet.svg;Inquiziti,P,-,inquiziti;Mango,H,-,mango;Lagoon,M,-,lagoon.svg;Queen Bee,P,-,../easter/queenbee;Spring Dragon,P,-,../easter/springdragon;Baby Spring Dragon,P,-,../easter/babyspringdragon;Spring Chick,P,-,../easter/springchick;Easter Lily,P,-,../easter/easterlily;Waymore Fruit,P,-,../fruit/waymorefruit
 Patriotic '26 Egg|Emoji|america|Patriotic Pickle,C,50,patrioticpickle;Patriotic Lekenver,R,30,patrioticlekenver;Patriotic Tung,E,15,patriotictung;Patriotic TheGreenB0w,L,4,patrioticthegreenb0w;Patriotic SRN,M,0.99,patrioticsrn.svg;Patriotic Eagle,P,0.01,patrioticeagle
 Soups of Hivelands Egg|Mutated Factory|soh|Anglerburger,P,0,anglerburger;Drawing Bee,P,0,beedrawing;Mount Slime,P,0,mountslime;Pickled Pollinization,P,0,pickledpollinization;Pollinization,P,0,pollinization;Queen of Hivelands,P,0,queenofhivelands;Rainbeew,P,0,rainbeew;Rainbow Hive,P,0,rainbowhive;Soup Hall,P,0,souphall;The Great Golden Mango,P,0,goldenmangoprize;Hive,P,0,hive
 FUN Egg|Snowy Monsters|hidden|Evil Queen Bee,P,0.01,evilqueenbee
@@ -373,9 +374,13 @@ const MORE=EXTRA.split('\n').map(l=>{const [title,before,dir,items]=l.trim().spl
 const SETS=[...EGGS.flatMap(e=>[...MORE.filter(m=>m.before===e.name),e]),...MORE.filter(m=>!m.before)];
 const ALL=SETS.flatMap(e=>e.items);
 const SECRET='hidden/Rainbowmobile';ALL.find(i=>i.id===SECRET).secret=true; // only the treasure hunt in Fishing 3D gives this one
+// The 2027 Balloon is in the Store until January 1, 2027, 11:59 PM in New York. After that nobody can get a new one
+const BALLOON=ALL.find(i=>i.id==='hidden/2027 Balloon');BALLOON.until=Date.UTC(2027,0,2,4,59);
+const over=i=>!!i.until&&Date.now()>=i.until,timeLeft=t=>{const s=Math.max(0,Math.ceil((t-Date.now())/1000)),p=n=>String(n).padStart(2,'0');return Math.floor(s/3600)+':'+p(Math.floor(s/60)%60)+':'+p(s%60)};
 // Retired eggs, shown on the empty shelves when switched on in Settings
 const RETIRED=[["Patriotic '26",CDN+'eggs/patriotic.webp'],['2026 Easter',CDN+'eggs/easter.webp'],["St. Patrick's Day",CDN+'eggs/stpatricks.svg'],['Spooky',CDN+'eggs/spooky.webp'],['Gummy',CDN+'eggs/gummy.webp'],['Autumn',CDN+'eggs/autumn.webp'],['Soups of Hivelands',CDN+'eggs/default.svg'],['FUN',CDN+'avatars/colors/funyellow.webp']].map(([name,art])=>({name,art,items:MORE.find(m=>m.title===name+' Egg').items}));
 const SHOP=[...EGGS,null,...RETIRED]; // the gap at 12 is the luck booster
+const LIMITED={name:BALLOON.name,title:'Hidden Icons',art:BALLOON.img,items:[BALLOON],until:BALLOON.until};
 // Shelf positions from the real store: [centre %, offset in slots, top %]
 const T1=33.6111,T2=49.2685;
 const POS=[[18.75,-1.5,T1],[18.75,-.5,T1],[18.75,.5,T1],[18.75,1.5,T1],[50,-1,T1],[50,0,T1],[50,1,T1],[81.25,-1,T1],[81.25,0,T1],[81.25,1,T1],[18.75,-1,T2],[18.75,0,T2],[18.75,1,T2],...[50,81.25].flatMap(c=>[-1.5,-.5,.5,1.5].map(o=>[c,o,T2]))];
@@ -474,7 +479,7 @@ const rank=i=>Object.keys(COLORS).indexOf(i.rarity),eggs=n=>n===1?'1 egg':n+' eg
 function grid(n){let best=[1,0];for(let c=1;c<=n;c++){const k=Math.min(1,(innerWidth-16)/c/360,(innerHeight-16)/Math.ceil(n/c)/470);if(k>best[1]+.001)best=[c,k]}return best}
 function openEgg(k,again,demo){
   clearTimeout(timer);closeModal();if(!again)running=auto&&!demo;
-  const egg=SHOP[k],n=demo?1:S.multi,got=Array.from({length:n},()=>{const item=demo||roll(egg),isNew=!demo&&!S.own[item.id];new Image().src=item.img;if(!demo){grant(item);S.opened++}return{item,isNew}});if(!demo)save();
+  const egg=k==='limited'?LIMITED:SHOP[k];if(over(egg)){closeHatch();return render()}const n=demo?1:S.multi,got=Array.from({length:n},()=>{const item=demo||roll(egg),isNew=!demo&&!S.own[item.id];new Image().src=item.img;if(!demo){grant(item);S.opened++}return{item,isNew}});if(!demo)save();
   const item=got.reduce((a,b)=>rank(b.item)>rank(a.item)?b:a).item,big=BIG.includes(item.rarity); // the best one picks the background and particles
   const fast=running?Math.min(S.speed,(instant?1100:2500)/350):1,speed=(instant?.6:1)/fast; // never more than about 3 flashes a second, which can be bad for some people's eyes
   stopFx();ready=false;stage.innerHTML='';
@@ -542,7 +547,7 @@ function picked(){
   if(!i)return`<h2 class="fly">Select an icon...</h2><div class="art"><div class="ground"></div><div class="zoom"><img src="https://hatchlix.com/favicon.svg" alt=""></div></div>`;
   const n=S.own[sel]||0;
   const big=BIG.includes(i.rarity),c=chips(i).replace('class="chip"','class="chip fly" style="--n:2"').replace('class="chip pct"','class="chip pct fly" style="--n:3"');
-  return`<h2 class="fly">${i.name}</h2><p class="own fly ${n?'':'no'}" style="--n:1">${n?n.toLocaleString()+' owned':PADLOCK+'Not unlocked yet'}</p><div style="--rarity:${COLORS[i.rarity]}">${c}${Exist.button(i)}</div><div class="art" style="--rarity:${COLORS[i.rarity]};--tint:${TINT[i.rarity]||'#000'}">${big?'<div class="glow"></div><div class="rays"></div>':''}<div class="ground"></div><div class="zoom">${pic(i)}</div></div><div class="acts fly" style="--n:4">${i.secret?n?'':'<p style="margin:0;text-align:center">A secret icon! Find all 20 hidden eggs in Fishing 3D, then follow the clues.</p>':`<button class="btn gray" data-get="${sel}">Get one free</button>`}${n?`<button class="btn" data-avatar="${sel}" ${S.avatar===sel?'disabled':''}>${S.avatar===sel?'Equipped':'Equip'}</button>`:''}</div>`;
+  return`<h2 class="fly">${i.name}</h2><p class="own fly ${n?'':'no'}" style="--n:1">${n?n.toLocaleString()+' owned':PADLOCK+'Not unlocked yet'}</p><div style="--rarity:${COLORS[i.rarity]}">${c}${Exist.button(i)}</div><div class="art" style="--rarity:${COLORS[i.rarity]};--tint:${TINT[i.rarity]||'#000'}">${big?'<div class="glow"></div><div class="rays"></div>':''}<div class="ground"></div><div class="zoom">${pic(i)}</div></div><div class="acts fly" style="--n:4">${i.secret?n?'':'<p style="margin:0;text-align:center">A secret icon! Find all 20 hidden eggs in Fishing 3D, then follow the clues.</p>':over(i)?'<p style="margin:0;text-align:center">This was a limited time icon. It left the Store on January 1, 2027.</p>':`<button class="btn gray" data-get="${sel}">Get one free</button>`}${n?`<button class="btn" data-avatar="${sel}" ${S.avatar===sel?'disabled':''}>${S.avatar===sel?'Equipped':'Equip'}</button>`:''}</div>`;
 }
 function tog(key,on,label){return`<button class="pill ${on?'on':''}" role="switch" aria-checked="${on}" data-tog="${key}"><span class="track"><span class="knob"></span></span>${label}</button>`}
 const choose=(key,label,vals,name)=>`<label class="pill sel">${label}<select data-pick="${key}">${vals.map(v=>`<option value="${v}" ${S[key]===v?'selected':''}>${name(v)}</option>`).join('')}</select></label>`;
@@ -553,7 +558,7 @@ function render(){
   if(page==='home')return homePage();
   if(page==='store'){
     main.innerHTML=`<div class="shop"><div class="top">${tog('instant',instant,'Instant Open')}${tog('auto',auto,'Auto Open')}${choose('speed','Auto speed',SPEEDS,v=>v+'x')}${choose('multi','Open',MULTI,eggs)}<span class="gap"></span><span class="pill plain"><img src="${CDN}images/jewel_v1.svg" alt="Jewels">&infin;</span><span class="pill plain"><img src="${CDN}images/coin.svg" alt="Coins">&infin;</span></div>
-    <div class="shelves ${seen?'seen':''}">${POS.slice(0,S.retired==='on'?POS.length:13).map(([c,o,t],k)=>{const e=SHOP[k];return`<div class="slot" style="left:calc(${c}% + ${o}*var(--spacing));top:${t}%"><div class="drop" style="--i:${k}">${e?`<button class="egg" data-open="${k}" aria-label="Open ${e.name} egg"><img src="${e.art}" alt=""></button><button class="odds" data-odds="${k}" aria-label="${e.name} odds">i</button><span class="tag"><img src="${CDN}images/coin.svg" alt="">0</span>`:`<button class="egg" data-luck aria-label="Change luck"><img src="${CDN}powerups/2xluck.webp" alt=""></button><span class="tag" id="luck">Luck ${luck}x</span>`}</div></div>`}).join('')}</div></div>`;
+    <div class="shelves ${seen?'seen':''}">${POS.slice(0,S.retired==='on'?POS.length:13).map(([c,o,t],k)=>{const e=SHOP[k];if(k>9&&k<13&&!over(LIMITED))o-=.5;return`<div class="slot" style="left:calc(${c}% + ${o}*var(--spacing));top:${t}%"><div class="drop" style="--i:${k}">${e?`<button class="egg" data-open="${k}" aria-label="Open ${e.name} egg"><img src="${e.art}" alt=""></button><button class="odds" data-odds="${k}" aria-label="${e.name} odds">i</button><span class="tag"><img src="${CDN}images/coin.svg" alt="">0</span>`:`<button class="egg" data-luck aria-label="Change luck"><img src="${CDN}powerups/2xluck.webp" alt=""></button><span class="tag" id="luck">Luck ${luck}x</span>`}</div></div>${k===12&&!over(LIMITED)?`<div class="slot" style="left:calc(${c}% + 1.5*var(--spacing));top:${t}%"><div class="drop" style="--i:13"><button class="egg" data-limited aria-label="Get the 2027 Balloon" title="2027 Balloon, limited time!"><img src="${LIMITED.art}" alt=""></button><span class="tag bye" id="bye" role="timer" aria-label="Time left">${timeLeft(LIMITED.until)}</span></div></div>`:''}`}).join('')}</div></div>`;
     seen=true;
   }
   if(page==='collection'){
@@ -571,6 +576,7 @@ function render(){
     $('#name').value=S.name;$('#name').oninput=e=>{S.name=e.target.value;save()};
   }
 }
+setInterval(()=>{const e=$('#bye');if(!e)return;if(over(LIMITED))return hatch.classList.contains('show')||render();e.textContent=timeLeft(LIMITED.until)},1000);
 function refresh(){$('#pick').classList.add('still');$('#pick').innerHTML=picked();$('#list').innerHTML=list();$('#count').textContent=`${ALL.filter(i=>S.own[i.id]).length} / ${ALL.length} unlocked`}
 hatch.addEventListener('click',dismiss);
 document.addEventListener('click',e=>{
@@ -582,6 +588,7 @@ document.addEventListener('click',e=>{
   else if('tourend'in d)tourEnd();
   else if(d.demo)openEgg(SHOP.findIndex(e=>e&&e.items.some(i=>i.id===d.demo)),false,find(d.demo));
   else if(d.page){page=d.page;seen=false;render()}
+  else if('limited'in d)openEgg('limited');
   else if(d.open)instant?openEgg(+d.open):ask(+d.open);
   else if(d.go)openEgg(+d.go);
   else if(d.odds)odds(+d.odds);
@@ -599,9 +606,9 @@ document.addEventListener('click',e=>{
   else if(d.edit){loadDraft(d.edit);render();main.scrollTop=0}
   else if('luck'in d){luck={1:2,2:10,10:100,100:1}[luck];$('#luck').textContent=`Luck ${luck}x`}
   else if(d.item){if(sel===d.item)return;sel=d.item;main.querySelectorAll('.icon.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('#pick').classList.remove('still');$('#pick').innerHTML=picked()}
-  else if(d.get){if(find(d.get).secret)return;grant(find(d.get));save();refresh()}
+  else if(d.get){if(find(d.get).secret||over(find(d.get)))return;grant(find(d.get));save();refresh()}
   else if(d.avatar){S.avatar=d.avatar;save();refresh()}
-  else if('all'in d){ALL.forEach(i=>{if(!S.own[i.id]&&!i.secret)grant(i)});save();refresh()}
+  else if('all'in d){ALL.forEach(i=>{if(!S.own[i.id]&&!i.secret&&!over(i))grant(i)});save();refresh()}
   else if('reset'in d)show(`<h2>Reset everything?</h2><p>${Acc.me()?'This clears everything saved in your account, on all your devices.':'This clears everything you saved in this browser.'}</p><div class="acts"><button class="btn gray" data-close>Cancel</button><button class="btn red" data-wipe>Reset</button></div>`);
   else if('wipe'in d){Object.assign(S,{own:{},opened:0,avatar:'default',fish:[],rods:[],rod:'',index:{},snow:{score:0,crowns:0,kos:0,deaths:0,gifts:0,colors:{}},d3:{eggs:[],dive:0,sky:'auto'}});sel='';save();closeModal();render()}
   else if(d.tog){const on=d.tog==='auto'?(auto=!auto):(instant=!instant);b.classList.toggle('on',on);b.setAttribute('aria-checked',on)}
