@@ -14,7 +14,7 @@ body.green{--nav:#0b4a35;--panel:#12694c;--deep:#0c5039;--b1:#22a06f;--b2:#0d5e4
 body.dark{--nav:#141519;--panel:#26282f;--deep:#1b1d22;--b1:#30333b;--b2:#1b1d22}
 body.store{--nav:#654427;--panel:#7f5632;--deep:#5f3f25}
 *{box-sizing:border-box}
-body{margin:0;height:100vh;display:flex;font:400 16px var(--font),sans-serif;color:#fff;overflow:hidden;background:var(--b2)}
+body{margin:0;height:100vh;height:100dvh;display:flex;font:400 16px var(--font),sans-serif;color:#fff;overflow:hidden;background:var(--b2)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;padding:0;background:none}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -177,7 +177,7 @@ button.pill:hover{background:#0000009e}
 .ws label input:not([type=color]),.ws label select{flex:1;min-width:0}
 .ws input[type=color]{width:46px;height:34px;padding:0;border:0;background:none;cursor:pointer}
 .ws .acts{justify-content:flex-start}#wsmsg{min-height:1.4em;margin:10px 0 0}
-@media(max-width:900px){.ws{grid-template-columns:1fr}}
+@media(max-width:900px){.ws{grid-template-columns:minmax(0,1fr)}}
 /* collection: sizes and timings from Picklet */
 .pick{gap:0;overflow:hidden;isolation:isolate}
 .pick h2{font-size:39px;line-height:1.25}
@@ -215,6 +215,9 @@ button.pill:hover{background:#0000009e}
 .four>div{background:var(--deep);border-radius:12px;padding:14px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:22px;line-height:1.2}.four b{font-size:23px}.four small{font-size:13px;font-weight:700}.four img{width:30px;height:30px;object-fit:contain}
 .crown{background:#0ea5e933;border-radius:12px;padding:12px;text-align:center;font-weight:700;font-size:18px;color:#e0f2fe}
 .evt{max-width:740px}.evt>img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block;box-shadow:0 4px 0 #00000038}.evt h1{font-size:33px;margin-top:14px}.evt h2{margin-top:26px}.evt .sky{color:#bae6fd;font-weight:700;margin:4px 0}.evt p{margin:8px 0;line-height:1.5}
+@media(max-width:700px){.evt{display:flex;flex-direction:column}.evt>*{order:3}.evt>.hero3,.evt>img,.evt>[class*=art-]{order:0;flex:none}.evt>h1{order:1;margin:10px 0 0;font-size:29px}.evt>.acts:not(.acts~.acts){order:2;margin:10px 0 4px}.evt>.hero3{height:170px}.evt>img{aspect-ratio:2.2}.evt .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.evt .stats .card{min-width:0;overflow-wrap:anywhere}}
+/* Phones: no zooming in when you tap twice or type */
+@media(pointer:coarse){html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overscroll-behavior:none}button,a{-webkit-tap-highlight-color:transparent}.tools input,.tools select,.field,.ws input{font-size:16px}#beach{-webkit-user-select:none;-webkit-touch-callout:none}}
 .isles{display:flex;gap:16px;flex-wrap:wrap}.isles .isle{width:480px}
 /* fishing 3D */
 #holes,#tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -299,7 +302,7 @@ body.home nav{display:none}
 .touch .bt{top:12px;left:12px!important;right:12px!important}.touch:not(.menu) .bt :is([data-d3=spec],[data-d3=sky],[data-d3=sound],[data-d3=help],[data-d3=emotes]),.touch:not(.menu) .bl,.touch.menu :is(.feed,#info3,.match){display:none!important}
 .touch #view3~.match{top:62px;right:12px;padding:4px 12px;min-width:0}.touch .match b{font-size:19px}.touch #info3 i{width:60px}.touch .bl{bottom:auto;top:108px;left:12px}.touch #info3{top:12px;right:12px;font-size:14px;padding:6px 11px}
 .touch .feed{bottom:auto;top:62px;left:12px;font-size:13px;max-width:min(62vw,340px)}.touch #say3{bottom:auto;top:62px;z-index:3;font-size:17px}.touch #quick3{bottom:24px;z-index:3}
-@media(orientation:portrait){.touch #view3~.match{right:auto;left:12px}.touch #view3~.match~.feed{top:122px}.touch .match~#mid .bc{bottom:248px}.touch #info3{top:62px}.touch .bc{bottom:186px;width:max-content;max-width:94vw}.touch .feed{top:106px}.touch #air3{bottom:256px}.touch .bt{flex-wrap:wrap}}
+@media(orientation:portrait){.touch .feed>:nth-last-child(n+3){display:none}.touch #view3~.match{right:auto;left:12px}.touch #view3~.match~.feed{top:122px}.touch .match~#mid .bc{bottom:248px}.touch #info3{top:62px}.touch .bc{bottom:186px;width:max-content;max-width:94vw}.touch .feed{top:106px}.touch #air3{bottom:256px}.touch .bt{flex-wrap:wrap}}
 @media(orientation:portrait){.touch #info3:has(#fz3)~.feed{top:122px}.touch #info3:has(#trail3:not(:empty))~.feed{top:146px}}@media(max-width:350px){#pad #toss3~#lock3{right:119px;bottom:100px}#pad #toss3~#pov3{bottom:330px}#pad #dive3{bottom:166px}#beach.touch .bc{bottom:248px}}
 @media(orientation:landscape){.touch #pad #toss3~#lock3{bottom:137px}.touch #pad #pov3{right:104px;bottom:137px!important}.touch #pad #toss3{right:128px;bottom:42px}.touch #toss3~#dive3,.touch #pad.swim:has(#toss3) #dive3{right:228px}.touch .match~#mid .bc{bottom:142px}.touch #air3{bottom:auto;top:62px}.touch .hero3{height:200px}}
 /* pickle peak and floor is lava */
@@ -2460,10 +2463,10 @@ precision mediump float;void main(){}`;
 
 function upload(gl,m){const a=m.a||m,vao=gl.createVertexArray(),buf=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,a instanceof Float32Array?a:new Float32Array(a),gl.STATIC_DRAW);[[3,0],[3,12],[3,24],[1,36]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o)});return{vao,buf,n:a.length/10,ch:m.ch}}
 function setup(canvas,w){
-  const gl=canvas.getContext('webgl2',{antialias:true,alpha:true});if(!gl)return null;
+  const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'high-performance'});if(!gl)return null;
   const prog=(v,f)=>{const p=gl.createProgram();for(const [t,s] of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const k=gl.getActiveUniform(p,i).name.replace('[0]','');u[k]=gl.getUniformLocation(p,k)}return{p,u}};
   const mesh={};for(const [k,a] of Object.entries(w.mesh))mesh[k]=upload(gl,a);
-  const SZ=2048,sh=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,sh);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SZ,SZ);for(const [k,v] of[['TEXTURE_COMPARE_MODE',gl.COMPARE_REF_TO_TEXTURE],['TEXTURE_COMPARE_FUNC',gl.LEQUAL],['TEXTURE_MIN_FILTER',gl.LINEAR],['TEXTURE_MAG_FILTER',gl.LINEAR],['TEXTURE_WRAP_S',gl.CLAMP_TO_EDGE],['TEXTURE_WRAP_T',gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,gl[k],v);
+  const SZ=COARSE?1024:2048,sh=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,sh);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SZ,SZ);for(const [k,v] of[['TEXTURE_COMPARE_MODE',gl.COMPARE_REF_TO_TEXTURE],['TEXTURE_COMPARE_FUNC',gl.LEQUAL],['TEXTURE_MIN_FILTER',gl.LINEAR],['TEXTURE_MAG_FILTER',gl.LINEAR],['TEXTURE_WRAP_S',gl.CLAMP_TO_EDGE],['TEXTURE_WRAP_T',gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,gl[k],v);
   const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,sh,0);gl.drawBuffers([gl.NONE]);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   const ht=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ht);gl.texImage2D(gl.TEXTURE_2D,0,gl.R16F,GN,GN,0,gl.RED,gl.FLOAT,HT);for(const [k,v] of[['TEXTURE_MIN_FILTER',gl.LINEAR],['TEXTURE_MAG_FILTER',gl.LINEAR],['TEXTURE_WRAP_S',gl.CLAMP_TO_EDGE],['TEXTURE_WRAP_T',gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,gl[k],v);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sh);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
@@ -2975,11 +2978,11 @@ function render3(dt){
   const c0=[w0.x,w0.y,w0.z].map(v=>Math.round(v/2)*2),sv=look(c0.map((v,i)=>v+L.sun[i]*150),L.sun.map(v=>-v)),R=75,LS=mul(new Float32Array([1/R,0,0,0,0,1/R,0,0,0,0,-2/319,0,0,0,-321/319,1]),sv.m),ID=trs(0,0,0);
   const one=(u,m,M,see)=>{const q=mesh[m];gl.uniformMatrix4fv(u.uM,false,M);gl.bindVertexArray(q.vao);if(!q.ch||!see)return gl.drawArrays(gl.TRIANGLES,0,q.n);let s=0,e=0;for(const c of q.ch)if(see(c)){if(c.f!==e){if(e>s)gl.drawArrays(gl.TRIANGLES,s,e-s);s=c.f}e=c.f+c.n}if(e>s)gl.drawArrays(gl.TRIANGLES,s,e-s)};
   const tY=Math.tan(fov/2),tX=tY*W/Hh,eX=hypot(1,tX),eY=hypot(1,tY),seen3=c=>{const v=less(c.c,eye),z=dot(v,f);return z>-c.r&&(!under||hypot(...v)<fog[1]+c.r)&&abs(dot(v,V.s))<max(0,z)*tX+c.r*eX&&abs(dot(v,V.u))<max(0,z)*tY+c.r*eY},lit3=c=>{const v=less(c.c,c0),q=dot(v,L.sun);return hypot(...v.map((n,i)=>n-L.sun[i]*q))<R*1.42+c.r};
-  gl.disable(gl.BLEND);gl.depthMask(true);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,b.R.fb);gl.viewport(0,0,b.R.SZ,b.R.SZ);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(depth.p);gl.uniformMatrix4fv(depth.u.uVP,false,LS);gl.uniform1f(depth.u.uT,T);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);one(depth.u,'parts',ID,lit3);if(!b.peak)one(depth.u,'land',ID,lit3);for(const d of out)one(depth.u,d[0],d[1]);gl.disable(gl.POLYGON_OFFSET_FILL);
+  gl.disable(gl.BLEND);gl.depthMask(true);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,null);if(!b.touch||!b.R.LS||(b.R.sn=(b.R.sn||0)+1)%4===0){b.R.LS=LS;gl.bindFramebuffer(gl.FRAMEBUFFER,b.R.fb);gl.viewport(0,0,b.R.SZ,b.R.SZ);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(depth.p);gl.uniformMatrix4fv(depth.u.uVP,false,LS);gl.uniform1f(depth.u.uT,T);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);one(depth.u,'parts',ID,lit3);if(!b.peak)one(depth.u,'land',ID,lit3);for(const d of out)one(depth.u,d[0],d[1]);gl.disable(gl.POLYGON_OFFSET_FILL)} // phones only redraw the shadows every 4th frame
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,b.R.sh);gl.viewport(0,0,cw,ch);gl.clearColor(...fogC,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   // Solid things
   const light=u=>{gl.uniform3fv(u.uEye,eye);gl.uniform3fv(u.uSun,L.sun);gl.uniform3fv(u.uSunC,L.sunC);gl.uniform3fv(u.uAmb,L.amb);gl.uniform3fv(u.uFogC,fogC);gl.uniform2fv(u.uFog,fog);gl.uniform1f(u.uT,T);gl.uniformMatrix4fv(u.uVP,false,VP);if(u.uNight)gl.uniform1f(u.uNight,L.night)};
-  gl.useProgram(P.p);const u=P.u;light(u);gl.uniformMatrix4fv(u.uLS,false,LS);gl.uniform1i(u.uSh,0);gl.uniform1f(u.uHole,0);gl.uniform1f(u.uA,1);
+  gl.useProgram(P.p);const u=P.u;light(u);gl.uniformMatrix4fv(u.uLS,false,b.R.LS);gl.uniform1i(u.uSh,0);gl.uniform1f(u.uHole,0);gl.uniform1f(u.uA,1);
   if(b.cv>.01)gl.uniform1f(u.uNight,max(L.night,b.cv));const near=b.city?cityLamps():b.w.lamps.filter(l=>l[1]<-5===b.cv>.3).sort((a,c)=>hypot(a[0]-w0.x,a[2]-w0.z)-hypot(c[0]-w0.x,c[2]-w0.z)).slice(0,6);if(near.length){gl.uniform4fv(u.uL,new Float32Array(near.flatMap(l=>l.slice(0,4))));gl.uniform3fv(u.uLc,new Float32Array(near.flatMap(l=>l[4]||[1,.78,.45])))}
   gl.uniform4f(u.uTint,1,1,1,0);one(u,'land',ID,seen3);one(u,'parts',ID,seen3);if(b.peak){const k=.94+.08*sin(b.now/170);gl.uniform4f(u.uTint,k,k,k,.7);one(u,'hot',ID)}for(const [m,M,c,g] of out){gl.uniform4f(u.uTint,...c,g);one(u,m,M)}
   if(b.R.scr&&b.city.s!==undefined){const q=b.R.scr;gl.useProgram(q.p);light(q.u);gl.uniformMatrix4fv(q.u.uM,false,ID);gl.uniform1i(q.u.uAds,2);gl.uniform1i(q.u.uClk,3);gl.uniform1i(q.u.uSgn,4);gl.uniform1i(q.u.uFry,5);gl.bindVertexArray(mesh.screens.vao);gl.drawArrays(gl.TRIANGLES,0,mesh.screens.n);gl.useProgram(P.p)}
